@@ -8,8 +8,8 @@
 
 ---
 
-# <a id="contents"></a>Contents
-- **[Who is your client?](#1)**
+## Contents
+- **[Who is your client?](Who-is-your-client%3F)**
 - **[What is your client’s need (i.e. challenge) that you will be addressing in your project?](#2)**
 - **[Describe the client’s current setup and data.](#3)**
 - **[Describe the project you will be conducting and how your App will address the client’s needs.](#4)**
