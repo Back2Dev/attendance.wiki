@@ -126,4 +126,18 @@ git commit -m "commit message"
 git commit -a
 ```
 
+# Useful Linux Commands
+
+### History
+
+```
+history
+```
+
+### Executing commands from history
+
+```
+!<number>
+```
+
  
