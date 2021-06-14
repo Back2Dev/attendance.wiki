@@ -12,7 +12,9 @@ go to the directory `attendance/meteor-app`
 then run the command `meteor npm install`
 
 Finally, run the command `meteor npm run debug`
+
 The above command will execute the script which defined in `package.json` file: `scripts.debug`
+
 You may want to run the app with meteor builtin mongodb with the command: `meteor npm run debug-local`
 
 # Dev environment
