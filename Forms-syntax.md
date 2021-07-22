@@ -9,17 +9,19 @@ This is an overview on how the elements and how the proposed schema would work. 
 
 * Q - header text (or form question)
 * A - the answer 
+* C - opens a block of **code**
+* S - opens a **section** of questions
 * "+" - operator to add elements
-* +type - how the answer is going to be presented (short, long, multi, checkbox, radio, dropbox)
+* +type - how the answer is going to be presented. The types are: short, long, multi, checkbox, radio, dropbox, email, address, date
 * +id - internal identifier for element referencing
-* +val - internal label to represent the answers concisely
+* +val - internal label to represent the answers
 * +score - internal weight attributed to answer
-* +cond - applies conditional logic (use brackets { } to indicate start and finish of the logic?)
-* +add - creates a field to complement answer (other, specify, etc)
+* +cond - applies conditional logic. Acts as an if statement
+* +add - creates a field with **+type: short** to complement answer (other, specify, etc)
+* +optional - make a question optional
 * +skip - jump to an id
-* +pipe - display an answer or val (how to differenciate +pipe in other structures ie. inside header text from plain text?)
-* html - tags to insert html code
-* +req: false - sets required status (on by default?)
+* {{pipe}} - display an answer or val
+ 
 
 <br>
 
@@ -29,7 +31,7 @@ This is an overview on how the elements and how the proposed schema would work. 
 
 ```
 Q
-+type
++type$ git config --global user.name "John Doe"
 +id
 ```
 <br>
@@ -75,13 +77,13 @@ In this case we have attributed an internal value **+val** to each answer. By us
 <br>
 
 ```
-+cond: if val != legal age`
-+skip: parental`
++cond: val != legalAge
++skip: guardian
 ```
 
 <br>
 
-If the value is different than **legal age**, the user will be directed to the **id guardian**
+If the value is different than **legalAge**, the user will be directed to the **id guardian**
 
 <br>
 
@@ -99,7 +101,7 @@ Alternatively, we could use **+add** to generate a new field instead of jumping 
 <br>
 
 ```
-+cond: if val != legal age
++cond: val != legalAge
 +add: Please provide the name of your legal guardian
 ```
 
@@ -127,7 +129,7 @@ A: Commuter
 +score: 50
 A: Hybrid
 +score: 50
-+cond: if score < 100
++cond: score < 100
 +skip: novice
 else
 +skip: experienced
@@ -140,7 +142,7 @@ To determine how knowledgeable the user is, we have attributed **scores** to eac
 <br>
 
 ```
-Q: Because you have chosen +pipe: bikeStyle, we recommend the following courses:
+Q: Because you have chosen {{bikeStyle}}, we recommend the following courses:
 Please choose the one you are interested in
 +id: novice
 +style: radio
@@ -152,7 +154,7 @@ A: How to maintain your bike
 <br>
 
 ```
-Q: Because you have chosen +pipe: bikeStyle, we recommend the following courses:
+Q: Because you have chosen {{bikeStyle}}, we recommend the following courses:
 Please choose the one you are interested in
 +id: experienced
 +style: radio
@@ -163,7 +165,7 @@ A: Frame geometry: how to understand it
 
 <br>
 
-By calling the response with **+pipe**, we can not only spare the user of some potentially repetitive or irrelevant questions, but also have a reminder on their choices, which makes for a more personalized and engaging form
+By calling the response with **{{pipe}}**, we can not only spare the user of some potentially repetitive or irrelevant questions, but also have a reminder on their choices, which makes for a more personalized and engaging form
 
 ***
 <br>
@@ -172,7 +174,7 @@ By calling the response with **+pipe**, we can not only spare the user of some p
 <br>
 
 ```
-<h2> Welcome. Please fill in your details below </h2>
+S: Welcome. Please fill in your details below
 
 Q: Your personal details
 +id: details
@@ -189,9 +191,9 @@ A: Address
 +id: address
 +type: address
 ```
-This section contains multiple **questions**. The header *Your personal details* is the father component whose **id is details**. If we ever need to come back here, this is the **id** to call for.
+This section contains multiple **questions**. The header *Welcome. Please fill in your details below* is the section that contains all other components whose **id is details**. If we ever need to come back here, this is the **id** to call for.
 
-Because there are multiple entries within this section we have to attribute **types** and **ids** to our **answers**. In this case, our placeholders won't come from the father component, but from our own **answer** instantiation.
+Because there are multiple entries within this section we have to attribute **types** and **ids** to our **answers**. In this case, our placeholders won't come from the father component, but from our own **answer** instantiation even for **short types**.
 
 <br>
 
@@ -210,8 +212,9 @@ A: Fixie
 +val: fixie
 A: Other
 +val: other
-if val = other
++cond: val = other
 +add: Please specify
++optional
 
 Q: Do you agree to our terms and conditions?
 +id: terms
