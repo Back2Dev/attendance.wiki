@@ -31,7 +31,7 @@ This is an overview on how the elements and how the proposed schema would work. 
 
 ```
 Q
-+type
++type$ git config --global user.name "John Doe"
 +id
 ```
 <br>
