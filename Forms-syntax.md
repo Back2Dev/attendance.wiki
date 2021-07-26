@@ -13,8 +13,12 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * [Types](#type)
 * [IDs](#id)
 * [Optional](#optional)
+* [Headers](#header)
+* [Paragraphs](#paragraph)
 * [Placeholders](#placeholder)
+* [Regular expressions](#regex)
 * [Sections](#section)
+* [Grids/Tables](#grid)
 * [Values and scores](#value)
 * [Conditionals](#conditional)
 * [Adding](#add)
@@ -36,14 +40,18 @@ This is an overview on how the elements and the proposed schema would work. Iden
 ## Overview on element functions
 <br>
 
-* Q - header text (or form question)
+* T - header text (or form question)
 * A - the answer
 * "+" - operator to add elements
 * +type - how the answer is going to be presented (short, long, multi, single, dropbox, email, address, date, etc)
 * +id - internal identifier for element referencing
 * +optional - make a question optional
+* +hX - header, where **X** is the number indicating size
+* +P - a paragraph so we can add text
 * +placeholder - adds placeholder text to the field
+* +regex - adds regular expressions
 * S - opens a **section** of questions
+* +grid: 
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
 * +cond - applies conditional logic. Acts as an if statement
@@ -59,30 +67,30 @@ This is an overview on how the elements and the proposed schema would work. Iden
 
 <br>
 
-The most basic structure consists of a **question (Q)** and an **answer (A)**.
+The most basic structure consists of a **title (T)** and an **answer (A)**.
 
-The **Q** can act as a header only (creates a prompt or title) :
+The **T** can act as a title only (creates a prompt):
 ```
-Q: Personal details (Header or title)
+T: Personal details
 ```
-Or as a block containing one or more **answers**. In which  cases, the **Q** will require at least a **type**, and an **id**. You can also give **ids** to headers, so that you can have a handy way to call its data
+Or as a block containing one or more **answers**. In which  cases, the **T** will require at least a **type**, and an **id**. You can also give **ids** to headers, so that you can have a handy way to call its data
 ```
-Q: Personal details
-
-Q: First name
+T: Personal details
 +type: short
++id: details
+
+T: First name
 +id: fname
 
-Q: Last name
-+type: short
+T: Last name
 +id: lname
 ```
-Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate it, since its value is contained within **Q: First name** or **Q: Last name**, and if we ever need it we can just call its **id: fname/lname**
+Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate it, since its value is contained within **T: First name** or **T: Last name**, and if we ever need it we can just call its **id: fname/lname**
 
 Just like questions, answers can have their own properties too:
 
 ```
-Q: How well do you know how to ride a bike?
+T: How well do you know how to ride a bike?
 +type: single
 +id: ridingSkill
 
@@ -105,14 +113,14 @@ But more on those properties later. For now, what determines how the answer beha
 Elements such as **type** and **id** are the minimal requirements to make a **question** work. Otherwise we would only have placeholders and plain text. These are added trough the plus operator **(+)**:
 
 ```
-Q: Where do you live?
+T: Where do you live?
 +type: address
 +id: residence
 ```
 **Questions** and **answers** are the most basic elements we can have, and they require extra properties to work properly. These properties are independent and can be added in most places to provide extra functionalities and make developing forms easier and powerful.
 
 ```
-Q: This questions is optional, but we are trying to determine how experienced our volunteers are at fixing bikes. Please choose all that apply to you:
+T: This questions is optional, but we are trying to determine how experienced our volunteers are at fixing bikes. Please choose all that apply to you:
 +type: multi
 +id: volunterExperience
 +optional
@@ -146,15 +154,15 @@ For now what's revelant here is realizing how much freedom the **+** gives us to
 Types will determine how the question is going to presented and the format that the answer is going to be displayed. For example: if we have a **type: short** we determine that the answer is going to be a user text input and no more than a few words long:
 
 ```
-Q: What is your name?
+T: What is your name?
 +type: short
 +id: fname
 ```
 
-On the other hand, if we have a **type: single** we will have a checkbox button that only accept one answer. In this case we have to provide the answers, since there is no text user input:
+On the other hand, if we have a **type: single** we will have a button that only accept one answer. In this case we have to provide the answers, since there is no text user input:
 
 ```
-Q: What is your academic background?
+T: What is your academic background?
 +type: single
 +id: background
 
@@ -186,7 +194,7 @@ Since there is no text written by the user, we have to provide all answers for t
 
 It is also worth noting that **types** are inherited from their parents:
 ```
-Q: What is your name?
+T: What is your name?
 +type: short
 +id fullName
 
@@ -196,9 +204,9 @@ A: First name
 A: Last name
 +id: lname
 ```
-In this case we did not have to specify each answer type, since they were inherited by **fullName**. Also, note that although we have **type: short**, we are instantiating **A** with a title because our **Q** is nesting multiple answers. 
+In this case we did not have to specify each answer type, since they were inherited by **fullName**. Also, note that although we have **type: short**, we are instantiating **A** with a title because our **T** is nesting multiple answers. 
 
-So we can either call **fullName** and get both, or do it individually through **fname** or **lname**.
+So we can either call **fullName** and get both, or do it individually through **fullName-fname** or **fullName-lname**. This not only reduces code, but makes for a cleaner form since in this case, first name and last name are all part of **What is your name**.
 
 <br>
 
@@ -210,7 +218,7 @@ Pretty self explanatory, ids are the internal identifier that we use to referenc
 
 It is through the **id** that we get the answer value provided by the user:
 ```
-Q: What type of bike do you ride the most
+T: What type of bike do you ride the most
 +type: dropdown
 +id: bikeType
 
@@ -221,6 +229,28 @@ A: Cruiser
 ```
 In this case we have a dropdown bar with 4 answers. If we need to refer to the user choice, we only need to call **id: bikeType**. Without it, there would be no unique way to identify this question, and we would end up with placeholders only since the system would not know where the data came from.
 
+Just like **questions** and **types**, we can also nest **ids**:
+
+```
+S: Fixing your own bikes
++id: bikeFixing
+
+T: How many times have you changed tubes?
++id: tube
++type: dropdown
+A: Never
+A: A couple of times
+A: More than I can count
+
+T: Have you ever got a bike stolen?
++id: stolen
++type: single
+A: Yes
+A: No
+```
+
+Let's say in this case we have a very big form with different **sections**, and the **id: tube** is used in another **question** from a different section. If we ever need to know how many times the user has changed tubes, all we have to do is ask for **id: bikeFixing-tube**. This way we avoid conflicts and can pinpoint with precision where our data is coming from.
+
 <br>
 
 ***
@@ -230,7 +260,7 @@ In this case we have a dropdown bar with 4 answers. If we need to refer to the u
 As obvious as it sounds: marks the question as optional:
 
 ```
-Q: Your opinion is very important to us. Briefly describe what made you choose us over the competition (optional)
+T: Your opinion is very important to us. Briefly describe what made you choose us over the competition (optional)
 
 +type: long
 +id: opinion
@@ -241,13 +271,64 @@ Because every question is set as required, there is no need to set a boolean val
 <br>
 
 ***
+
+## Headers <a name="header"></a>
+<br>
+
+Allows for us to use sub-titles, similar to what we would have with HTML:
+```
+S: Let's get started
++h3: Please complete the field below as acurately as possible
++id: started
++type: single
+
+T: I enjoy riding bikes
++id: riding
+A: Yes
+A: No
+
+T: I enjoy fixing bikes
++id: fixing
+A: Yes
+A: No
+```
+Just like HTML headers, we can indicate it's proeminence with +h1, h2, h3...
+
+<br>
+
+***
+## Paragraphs <a name="paragrah"></a>
+<br>
+
+Similar to **headers**, allow for us to write more text than just a brief title description.
+
+```
+S: Let's get started
++h3: Please complete the field below as acurately as possible
++P: We are trying to determine how comfortable you are around bikes because we are a bike workshop.
++id: started
++type: single
+
+T: I enjoy riding bikes
++id: riding
+A: Yes
+A: No
+
+T: I enjoy fixing bikes
++id: fixing
+A: Yes
+A: No
+```
+<br>
+
+***
 ## Placeholders <a name="placeholder"></a>
 <br>
 
 As obvious as it sounds: adds a placeholder to the field. They are useful when you want to add more information to the question outside of the title:
 
 ```
-Q: Why are you interested in joining our organization?
+T: Why are you interested in joining our organization?
 
 +type: long
 +id: interest
@@ -256,6 +337,33 @@ Q: Why are you interested in joining our organization?
 The placeholder value is going to be greyed out within the **long** text field.
 
 Make sure to only initialize **+placeholder** *after* you set a **type** or **A**.
+
+You can also do line breaks with **\n**:
+```
+T: Why are you interested in joining our organization?
+
++type: long
++id: interest
++placeholder: You can talk about what you did before. \n Also how it relates to what we do.
+```
+That way we can make placeholders feel more organized
+
+<br>
+
+***
+## Regular expressions <a name="regex"></a>
+<br>
+
+Simple element to add **regular expressions** to our fields:
+
+```
+T: Choose a pin
++h4: Must be 4 digits long
++type: password
++id: pin
++regex: {\d}4
+```
+We just determined that the pin has to be 4 digits long
 
 <br>
 
@@ -271,7 +379,7 @@ They also provide us with the opportunity to nest questions. That allows for us 
 S: Welcome to Back2bikes. Let's get you started
 +id: gettingStarted
 
-Q: Personal details
+T: Personal details
 +id: details
 +type: short
 
@@ -290,23 +398,23 @@ A: Mobile number
 +type: mobile
 +id: phone
 
-Q: Your cycling habits
+T: Your cycling habits
 +id: cycling
 
-Q: How often do you ride your bike in a week?
+T: How often do you ride your bike in a week?
 +type: dropdown
 +id: frequency
 A: More than 5 times
 A: Between 3 to 5 times
 A: Less than 3 times
 
-Q: Have you ever changed a tube?
+T: Have you ever changed a tube?
 +type: single
 +id: tube
 A: Yes
 A: No
 
-A: Please describe your cycling routine (optional)
+T: Please describe your cycling routine (optional)
 +type: long
 +optional
 ```
@@ -317,14 +425,14 @@ S: Welcome to Back2bikes. Let's get you started
 ```
 This is the Get started page. Through the **id: gettingStarted** we are able to group all of the user answers. That includes **personal details** and **cycling habits**.
 ```
-Q: Personal details
+T: Personal details
 +id: details
 +type: short
 ```
 Note that we have attributed a **type** and **id** for this question. Unless stated otherwise, all subsequent answers are going to have that **type**.
 
 ```
-Q: Personal details
+T: Personal details
 +id: details
 +type: short
 
@@ -357,15 +465,15 @@ The same applies to **Your cycling habbits**
 Following is a schema for the current <a href="https://staging.back2bikes.com.au/add">Back2Bikes registration form</a>
 ```
 S: Let's get to know each other
++h3: No need to register if you are already signing in on the computer
 +id: aboutVolunteer
-<h3> No need to register if you are already signing in on the computer </h3>
 
-Q: How many bikes are there in your household
+T: How many bikes are there in your household
 +id: householdBikes
 +type: num
 +optional
 
-Q: What type of bike do you ride the most
+T: What type of bike do you ride the most
 +id: bikeType
 +type: dropdown
 +optional
@@ -376,9 +484,8 @@ A: Cruiser
 A: Ladies
 A: Fixie
 A: Gents
-+optional
 
-Q: Work status
+T: Work status
 +id: workStatus
 +type: dropdown
 +optional
@@ -389,50 +496,51 @@ A: Unemployed
 A: Student
 A: Retired
 
-Q: Reasons for volunteering
+T: Reasons for volunteering
 +id: reasons
 +type: long
 +optional
 A: Some good starting points
-+placeholder:  What makes you want to volunteer at Back2Bikes? Have you ever done volunteering before? Have you worked on bikes or something similar before?
++placeholder: What makes you want to volunteer at Back2Bikes? \n Have you ever done volunteering before? \n Have you worked on bikes or something similar before?
 
 S: Contact details
 +id: contact
 
-A: Full name
+T: Full name
 +type: short
 +id: fname
 
-A: Email
+T: Email
 +type: email
 +id: email
 
-A: Address
+T: Address
 +type: address
 +id: address
 
-A: Phone number
+T: Phone number
 +type: mobile
 +id: mobile
 
-A: Password
+T: Pin number
 +type: password
-+id: password
++id: pin
++regex: {\d}4
 +placeholder: 4 digits long
 
-S: Emergy contact
+S: Emergency contact
 +id: emergency
 
-Q: Emergency contact name
+T: Emergency contact name
 +type: short
-+id: emergencyName
++id: name
 
-Q: Emergency contact email
+T: Emergency contact email
 +type: email
 +id: emergencyEmail
 +optional
 
-Q: Emergency contact mobile number
+T: Emergency contact mobile number
 +type: mobile
 +id: emergencyMobile
 
@@ -465,7 +573,7 @@ What we need to record:
 * Part description
 * Unit price
 
-And a form schema to record this data:
+Form schema to record this data:
 ```
 S: Invoicing
 +id: invoice
@@ -486,7 +594,9 @@ A: Note (optional)
 +type: long
 +optional
 
-Q: Parts
+ADD A GRID HERE
+
+Q: Parts  
 +id: parts
 
 A: Description
@@ -501,3 +611,9 @@ A: Unit price
 +type: num
 +id: price
 ```
+<br>
+
+***
+
+<br>
+
