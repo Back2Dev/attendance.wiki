@@ -13,6 +13,7 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * [Types](#type)
 * [IDs](#id)
 * [Optional](#optional)
+* [Placeholders](#placeholder)
 * [Sections](#section)
 * [Values and scores](#value)
 * [Conditionals](#conditional)
@@ -41,6 +42,7 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +type - how the answer is going to be presented (short, long, multi, single, dropbox, email, address, date, etc)
 * +id - internal identifier for element referencing
 * +optional - make a question optional
+* +placeholder - adds placeholder text to the field
 * S - opens a **section** of questions
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
@@ -166,6 +168,7 @@ For registration forms, some of the most used types are:
 ```
 short - one or a few words only
 long - bigger textbox, commonly used for a paragraph or more
+num - for numbers only
 email - accepts email formats only
 address - uses google api for address input
 mobile - accepts a phone number only
@@ -238,7 +241,25 @@ Because every question is set as required, there is no need to set a boolean val
 <br>
 
 ***
+## Placeholders <a name="placeholder"></a>
+<br>
 
+As obvious as it sounds: adds a placeholder to the field. They are useful when you want to add more information to the question outside of the title:
+
+```
+Q: Why are you interested in joining our organization?
+
++type: long
++id: interest
++placeholder: You can talk about what you did before and how it relates to what we do.
+```
+The placeholder value is going to be greyed out within the **long** text field.
+
+Make sure to only initialize **+placeholder** *after* you set a **type** or **A**.
+
+<br>
+
+***
 ## Sections <a name="section"></a>
 <br>
 
@@ -329,3 +350,154 @@ The same applies to **Your cycling habbits**
 
 ***
 <br>
+
+## Back2Bikes registration form <a name="bikesRego"></a>
+<br>
+
+Following is a schema for the current <a href="https://staging.back2bikes.com.au/add">Back2Bikes registration form</a>
+```
+S: Let's get to know each other
++id: aboutVolunteer
+<h3> No need to register if you are already signing in on the computer </h3>
+
+Q: How many bikes are there in your household
++id: householdBikes
++type: num
++optional
+
+Q: What type of bike do you ride the most
++id: bikeType
++type: dropdown
++optional
+A: Road bike
+A: Hybrid
+A: Mountain bike
+A: Cruiser
+A: Ladies
+A: Fixie
+A: Gents
++optional
+
+Q: Work status
++id: workStatus
++type: dropdown
++optional
+A: Full time
+A: Part time
+A: Pension/Disability
+A: Unemployed
+A: Student
+A: Retired
+
+Q: Reasons for volunteering
++id: reasons
++type: long
++optional
+A: Some good starting points
++placeholder:  What makes you want to volunteer at Back2Bikes? Have you ever done volunteering before? Have you worked on bikes or something similar before?
+
+S: Contact details
++id: contact
+
+A: Full name
++type: short
++id: fname
+
+A: Email
++type: email
++id: email
+
+A: Address
++type: address
++id: address
+
+A: Phone number
++type: mobile
++id: mobile
+
+A: Password
++type: password
++id: password
++placeholder: 4 digits long
+
+S: Emergy contact
++id: emergency
+
+Q: Emergency contact name
++type: short
++id: emergencyName
+
+Q: Emergency contact email
++type: email
++id: emergencyEmail
++optional
+
+Q: Emergency contact mobile number
++type: mobile
++id: emergencyMobile
+
+S: Choose your avatar
++type: avatar
++id: avatar
+
+S: Terms and conditions
++type: single
+
+A: I consent to Back2Bikes storing the information I have provided above. I understand that Back2Bikes will not disclose the above information without my express consent other than for reasons related to my engagement as a volunteer
++id terms
+```
+<br>
+
+***
+
+<br>
+
+## Quick invoices <a name="quickInvoice"></a>
+<br>
+
+We need to be able to issue quick invoices to people for servicing or parts. 
+
+What we need to record: 
+* Customer name
+* Email
+* Note to customer (optional)
+* Part quantity
+* Part description
+* Unit price
+
+And a form schema to record this data:
+```
+S: Invoicing
++id: invoice
+
+Q: Customer
++id: customer
+
+A: Name
++id: custName
++type: short
+
+A: Email
++id: custEmail
++type: email
+
+A: Note (optional)
++id: custNote
++type: long
++optional
+
+Q: Parts
++id: parts
+
+A: Description
++type: short
++id: partDesc
+
+A: Quantity
++type: num
++id: quantity
+
+A: Unit price
++type: num
++id: price
+```
