@@ -16,6 +16,7 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * [Headers](#header)
 * [Paragraphs](#paragraph)
 * [Placeholders](#placeholder)
+* [Expressions](#expression)
 * [Regular expressions](#regex)
 * [Sections](#section)
 * [Grids/Tables](#grid)
@@ -47,11 +48,12 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +id - internal identifier for element referencing
 * +optional - make a question optional
 * +hX - header, where **X** is the number indicating size
-* +P - a paragraph so we can add text
+* +p - a paragraph so we can add text
 * +placeholder - adds placeholder text to the field
 * +regex - adds regular expressions
+* +expression - adds simple arithmetic expressions
 * S - opens a **section** of questions
-* +grid: 
+* +grid: creates a table with columns **C** to be filled by the user
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
 * +cond - applies conditional logic. Acts as an if statement
@@ -188,9 +190,10 @@ Other types are:
 single - tick box that only accepts one answer
 multi - tick box that accepts multiple answers
 dropdown - dropdown bar selector
+grid - more about on the grid section
 avatar - allows the user to choose from a set of avatars or upload his own picture
 ```
-Since there is no text written by the user, we have to provide all answers for these types, with the exception of **avatar**.
+Since there is no text written by the user, we have to provide all answers for these types, with the exception of **avatar** and **grid**.
 
 It is also worth noting that **types** are inherited from their parents:
 ```
@@ -305,7 +308,7 @@ Similar to **headers**, allow for us to write more text than just a brief title 
 ```
 S: Let's get started
 +h3: Please complete the field below as acurately as possible
-+P: We are trying to determine how comfortable you are around bikes because we are a bike workshop.
++p: We are trying to determine how comfortable you are around bikes because we are a bike workshop.
 +id: started
 +type: single
 
@@ -347,6 +350,18 @@ T: Why are you interested in joining our organization?
 +placeholder: You can talk about what you did before. \n Also how it relates to what we do.
 ```
 That way we can make placeholders feel more organized
+
+<br>
+
+***
+## Expressions <a name="expression"></a>
+<br>
+
+A way for us to do simple arithmetic expressions.
+
+```
+TO BE DEVELOPED
+```
 
 <br>
 
@@ -451,12 +466,103 @@ A: Mobile number
 +type: mobile
 +id: phone
 ```
-Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **name** or **phone**.
+Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **details-name** or **details-phone**.
 The same applies to **Your cycling habbits**
 
 <br>
 
 ***
+<br>
+
+## Grid/table <a name="grid"></a>
+<br>
+
+Introduces a way for users to input data in a tabular manner. Basically just a new question **type**.
+
+As we start a new grid, we need to define what are going to be the columns **C**. They will act just like a question, with ids and types.
+
+A **grid** can also be **open** or **numbered**. An open grid will always have an X number of empty lines in the last row to be filled. And a numbered grid will act as an ordered list, where every row has a number in descending order. Both **open** and **numbered** are *off* by default.
+
+We can also set an optional limit **size** to avoid a grid from becoming overly extensive.
+
+```
+S: Inventory
++h4: Let's update our stock
++id: inventory
+
+T: Try to be as specific as possible
++type: grid
++id: grid
++numbered
++open: 2
++size: 20
+
+C: Part
++id: part
++type: short
+
+C: Model
++id: model
++type: short
+
+C: Quantity
++id: qty
++type: num
+
+C: Price
++id: price
++type: num
+
+C: Value in stock
++id: total
++type: calc
++expression: qty*price
+
+```
+Breaking it down:
+
+```
+T: Try to be as specific as possible
++type: grid
++id: grid
++numbered
++open: 2
++size: 20
+```
+Here we initialized a **grid** which is ordered in an ascending fashion through **+numbered**, where the last two lines will always be empty **+open: 2** so that the user can input data.
+
+Also, the whole **grid** will not have more 20 rows, as defined by **+size: 20**. This is mostly a security feature, and is optional.
+
+```
+C: Part
++id: part
++type: short
+
+C: Model
++id: model
++type: short
+
+C: Quantity
++id: qty
++type: num
+
+C: Price
++id: price
++type: num
+
+C: Value in stock
++id: total
++type: calc
++expression: qty*price
+```
+Here we initialized the columns **C** which are going to populate the grid. For now we don't have the ability to pre define individual row values, so all data within the columns are going to be provided by the user.
+
+As mentioned before, the **C** acts as a question, since technically it is one. The only difference now is that it is contained within the **grid**. And we have set the letter C as the container for it. The column will go on indefinetly unless we have set a **+size** for it.
+
+<br>
+
+***
+
 <br>
 
 ## Back2Bikes registration form <a name="bikesRego"></a>
@@ -544,13 +650,9 @@ T: Emergency contact mobile number
 +type: mobile
 +id: emergencyMobile
 
-S: Choose your avatar
-+type: avatar
-+id: avatar
-
-S: Terms and conditions
+S: Terms
+T: Terms and conditions
 +type: single
-
 A: I consent to Back2Bikes storing the information I have provided above. I understand that Back2Bikes will not disclose the above information without my express consent other than for reasons related to my engagement as a volunteer
 +id terms
 ```
@@ -563,7 +665,7 @@ A: I consent to Back2Bikes storing the information I have provided above. I unde
 ## Quick invoices <a name="quickInvoice"></a>
 <br>
 
-We need to be able to issue quick invoices to people for servicing or parts. 
+Following is a form to issue quick invoices to people for servicing or parts. 
 
 What we need to record: 
 * Customer name
@@ -572,44 +674,49 @@ What we need to record:
 * Part quantity
 * Part description
 * Unit price
-
-Form schema to record this data:
 ```
 S: Invoicing
 +id: invoice
 
-Q: Customer
+T: Customer
 +id: customer
 
 A: Name
-+id: custName
++id: name
 +type: short
 
 A: Email
-+id: custEmail
++id: email
 +type: email
 
 A: Note (optional)
-+id: custNote
++id: note
 +type: long
 +optional
 
-ADD A GRID HERE
+T: Parts required
++type: grid
++id: grid
++numbered
++open: 3
++size: 10
 
-Q: Parts  
-+id: parts
+C: Part
++id: part
++type:short
 
-A: Description
-+type: short
-+id: partDesc
-
-A: Quantity
+C: Quantity
++id: qty
 +type: num
-+id: quantity
 
-A: Unit price
-+type: num
+C: Price
 +id: price
++type: num
+
+C: Total
++id: total
++type: calc
++expression: qty*price
 ```
 <br>
 
