@@ -24,4 +24,14 @@ Replace `userId` with your userId from the database (something like `jCPns8sBA66
 > Package['alanning:roles'].Roles.addUsersToRoles('userId', 'ADM')
 ```
 
-And you should now have access
+And you should now have access.
+
+## Alternative approach
+
+The problem may have happened because you originally created the database (implicitly) before the upgrade to the roles package went in.
+
+Another (simpler) solution is to reset your database with this command:
+
+```
+meteor reset
+```
