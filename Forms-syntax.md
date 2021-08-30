@@ -18,12 +18,13 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * [Placeholders](#placeholder)
 * [Expressions](#expression)
 * [Regular expressions](#regex)
+* [Specify](#specify)
 * [Sections](#section)
 * [Grids/Tables](#grid)
-* [Values and scores](#value)
+* [Values](#value)
+* [Scores](#score)
 * [Conditionals](#conditional)
-* [Adding](#add)
-* [Code blocks](#code)
+* [Logic blocks](#logic)
 * [Skipping](#skip)
 * [Piping](#pipe)
 
@@ -56,6 +57,7 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +grid: creates a table with columns **C** to be filled by the user
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
+* Expression
 * +cond - applies conditional logic. Acts as an if statement
 * +add - creates a field with **+type: short** to complement answer (other, specify, etc)
 * C - opens a block of **code**
@@ -81,13 +83,13 @@ T: Personal details
 +type: short
 +id: details
 
-T: First name
+A: First name
 +id: fname
 
-T: Last name
+A: Last name
 +id: lname
 ```
-Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate it, since its value is contained within **T: First name** or **T: Last name**, and if we ever need it we can just call its **id: fname/lname**
+Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate its value, since it will be whatever the user inputs. And if we ever need it we can just call its **id: fname/lname**
 
 Just like questions, answers can have their own properties too:
 
@@ -190,10 +192,11 @@ Other types are:
 single - tick box that only accepts one answer
 multi - tick box that accepts multiple answers
 dropdown - dropdown bar selector
-grid - more about on the grid section
+grid - more about it on the grid section
 avatar - allows the user to choose from a set of avatars or upload his own picture
+calc - opens a display only question. Used to make simple calculations. Has to be used in conjunction with +expression
 ```
-Since there is no text written by the user, we have to provide all answers for these types, with the exception of **avatar** and **grid**.
+Since there is no text written by the user, we have to provide all answers for these types, with the exception of **avatar and grid**.
 
 It is also worth noting that **types** are inherited from their parents:
 ```
@@ -300,7 +303,7 @@ Just like HTML headers, we can indicate it's proeminence with +h1, h2, h3...
 <br>
 
 ***
-## Paragraphs <a name="paragrah"></a>
+## Paragraphs <a name="paragraph"></a>
 <br>
 
 Similar to **headers**, allow for us to write more text than just a brief title description.
@@ -337,7 +340,7 @@ T: Why are you interested in joining our organization?
 +id: interest
 +placeholder: You can talk about what you did before and how it relates to what we do.
 ```
-The placeholder value is going to be greyed out within the **long** text field.
+This placeholder value is going to be greyed out within the **long** text field.
 
 Make sure to only initialize **+placeholder** *after* you set a **type** or **A**.
 
@@ -349,7 +352,7 @@ T: Why are you interested in joining our organization?
 +id: interest
 +placeholder: You can talk about what you did before. \n Also how it relates to what we do.
 ```
-That way we can make placeholders feel more organized
+That way we can make placeholders feel more organized provided there is enough space for line breaks
 
 <br>
 
@@ -357,12 +360,22 @@ That way we can make placeholders feel more organized
 ## Expressions <a name="expression"></a>
 <br>
 
-A way for us to do simple arithmetic expressions.
+A way for us to do simple arithmetic expressions through **+type: calc**
 
+Calls **ids** to make calculations. Used when we want to show the user the result of something, such as the total price of an invoice:
 ```
-TO BE DEVELOPED
-```
+S: Being prepared
++h2: It is advised to always have at least one spare tube when cycling. More for longer rides
 
+T: Our tubes cost $10. How many would you like?
++type: num
++id: tube
+
+T: Your invoice
++type: calc
++id: invoice
++expression: tube * 10
+```
 <br>
 
 ***
@@ -381,6 +394,53 @@ T: Choose a pin
 We just determined that the pin has to be 4 digits long
 
 <br>
+
+***
+## Specify <a name="specify"></a>
+<br>
+
+**Specify** is used when we want to add an extra question/field depending on which answer the user provided. The most common case would be after choosing *other* in a multiple choice question, a new field opens where the user can **specify**:
+```
+T: What is your favourite bike brand
++type: single
++id: brand
+A: Giant
+A: Reid
+A: Merida
+A: Specialized
+A: Other (specify)
++specify
+```
+In this case, a field will appear when the user selects the answer *other*.
+The **+specify** element will only be activated when the **answer** that nests it is selected.
+
+It is also worth noting that by default, the specify field will be of **type: short**, but it acts as a question, and *can* have its own ids, types, and any other attribute that a question would normaly have, but they are not required:
+
+```
+T: What is your favourite bike brand
++type: single
++id: brand
+
+A: Giant
++specify: What makes Giant an alluring brand for you?
++type: long
++placeholder: Please try to be as specific as possible
++optional
+
+A: Reid
+id: reid
++specify: And what is your prefered Reid ride?
++type: single
+A: Drop bars
++id: drop
+A: Flat bars
++id: flat
+
+A: Merida
+A: Specialized
+A: Avanti
+```
+Here we have a **single** question with 5 answers, and 2 of which have **specify** attributes. As previously said, a specify field will be of type:short by default, but we can override it and apply any element we normally would to a regular question.
 
 ***
 ## Sections <a name="section"></a>
@@ -481,7 +541,7 @@ Introduces a way for users to input data in a tabular manner. Basically just a n
 
 As we start a new grid, we need to define what are going to be the columns **C**. They will act just like a question, with ids and types.
 
-A **grid** can also be **open** or **numbered**. An open grid will always have an X number of empty lines in the last row to be filled. And a numbered grid will act as an ordered list, where every row has a number in descending order. Both **open** and **numbered** are *off* by default.
+A **grid** can also be **open**, **numbered** or both. An open grid will always have an X number of empty lines in the last row to be filled. A numbered grid will act as an ordered list, where every row has a number in descending order. Both **open** and **numbered** are *off* by default.
 
 We can also set an optional limit **size** to avoid a grid from becoming overly extensive.
 
@@ -557,9 +617,145 @@ C: Value in stock
 ```
 Here we initialized the columns **C** which are going to populate the grid. For now we don't have the ability to pre define individual row values, so all data within the columns are going to be provided by the user.
 
-As mentioned before, the **C** acts as a question, since technically it is one. The only difference now is that it is contained within the **grid**. And we have set the letter C as the container for it. The column will go on indefinetly unless we have set a **+size** for it.
+As mentioned before, the **C** acts as a question, since technically it is one. The only difference now is that it is contained within the **grid**. And we have set the letter C as the container for it. The columns will go on indefinetly unless we have set a **+size** for it.
 
 <br>
+
+***
+## Values <a name="value"></a>
+<br>
+
+Values are used to increase readability and make analysing data easier. It is solely for backend use and can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
+
+Think of it as a secondary **id**.
+
+
+***
+## Scores <a name="score"></a>
+<br>
+
+Very similar to **values**, **scores** are used for internal logic. Actually, even more than values, since they are used to help us classify answers.
+
+Think of it as internal labels we use to make logic.
+
+***
+## Conditionals <a name="conditional"></a>
+<br>
+
+**Conditionals** are a way we have to determine if the questions is going to be needed or not. We basically set a condition for its existence.
+
+Say we ask a question about some user preference. We could ommit a whole section relating to if the input was negative. This makes for a cleaner and more dynamic form. It just looks more professional.
+
+The way it works is:
+
+```
++cond: condition1 operator condition2
+
+condition1 will be a value: id, value, score, number, and so on..
+operator will be an operator ( + - = * / and so on..)
+condition3 will be a value: id, value, score, number, and so on..
+```
+```
+S: Volunteering with us
++id: volunteer
+
+T: To be a volunteer in the workshop you have to be over 18 years of age. How old are you?
++type: num
++id: age
+
+T: Your details
++type: short
++id: details
++cond: age > 18
+A: First name
++id: fname
+A: Last name
++id: lname
+
+T: Thanks for the interest
++p: Because you are younger than 18 we can't take you in on the workshop. However we do need help with the development team. Would you like to register for the induction?
++type: single
++id: development
++cond: age < 18
+A: Yes
++val: inductee
+A: No
++val: disqualified
++skip: val = inductee = devTeam
+
+T: We are sorry we can't accomodate you right now. Regardless, thanks for demonstrating interest in joining us.
++id: end
++cond: val = disqualified
+
+T: Awesome! We look forward to seeing you on the workshop. You will be receiving a call from us to arrange your first day soon.
++id: newVolunteer
++cond: age > 18
+```
+
+Now it can get a little complex. Order and form design will matter a lot more now because we can make loops or odd jumps. For simplicity sake here, we have it all under the same **section**. Ideally, we would have multiple to make it easier to control the flow.
+
+We have used **+cond** 4 times here:
+```
+T: To be a volunteer in the workshop you have to be over 18 years of age. How old are you?
++type: num
++id: age
+
+T: Your details
++type: short
++id: details
++cond: age > 18
+A: First name
++id: fname
+A: Last name
++id: lname
+```
+Here we have set that the **details** question will only be shown if the **age** is over 18. Otherwise, the form will just keep going and ignore this question.
+```
+T: Thanks for the interest
++p: Because you are younger than 18 we can't take you in on the workshop. However we do need help with the development team. Would you like to register for the induction?
++type: single
++id: development
++cond: age < 18
+A: Yes
++val: inductee
+A: No
++val: disqualified
++skip: val = inductee = devTeam
+```
+
+Here we have set that the **development** question will only be shown if the **age** is less than 18. Otherwise, the form will just keep going and ignore this question.
+
+It is worth noting that we have also used a **skip**. More on that on the next section.
+
+The last 2 **cond** will be used to wrap this section up:
+```
+T: We are sorry we can't accomodate you right now. Regardless, thanks for demonstrating interest in joining us.
++id: end
++cond: val = disqualified
+
+T: Awesome! We look forward to seeing you on the workshop. You will be receiving a call from us to arrange your first day soon.
++id: newVolunteer
++cond: age > 18
+```
+For a good design, we would have used a different section for the development team. But like we said, to illustrate the usefullness of **+cond**, and simplicity sake, we have it all under the same example.
+
+As you can see, it can get complicated keeping track of which question will be shown or not. **skips** are usefull because of that. More on them below. For now, what we have here is that **cond** creates a condition that will determine whether or not the question is shown.
+***
+## Skips <a name="skip"></a>
+<br>
+
++skip: age < 18 = development
+
++skip: details
+
+***
+## Logic blocks <a name="logic"></a>
+<br>
+
+```
+<l> codecodecode
+code </l>
+```
 
 ***
 
@@ -666,14 +862,6 @@ A: I consent to Back2Bikes storing the information I have provided above. I unde
 <br>
 
 Following is a form to issue quick invoices to people for servicing or parts. 
-
-What we need to record: 
-* Customer name
-* Email
-* Note to customer (optional)
-* Part quantity
-* Part description
-* Unit price
 ```
 S: Invoicing
 +id: invoice
