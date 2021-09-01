@@ -58,10 +58,10 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
 * Expression
-* +cond - applies conditional logic. Acts as an if statement
-* +add - creates a field with **+type: short** to complement answer (other, specify, etc)
-* C - opens a block of **code**
+* +cond - applies conditional logic. Determines if question is shown
+* +specify - creates a field with +type: short to complement answer (other, specify, etc)
 * +skip - jump to an id
+* C - opens a block of **code**
 * {{pipe}} - display an answer or val
  
 <br>
@@ -141,11 +141,6 @@ A: I know how to fix and adjust my brakes and gears
 A: I can disassemble a whole bike with ease
 +val: disassembly
 +score: 9
-
-+cond: score < 5
-+skip: unexperienced
-+cond: score > 5
-+skip: experienced
 ```
 For now what's revelant here is realizing how much freedom the **+** gives us to increase functionality in a very user friendly, readable way.
 
@@ -622,21 +617,77 @@ As mentioned before, the **C** acts as a question, since technically it is one. 
 <br>
 
 ***
+
+<br>
+
 ## Values <a name="value"></a>
 <br>
 
-Values are used to increase readability and make analysing data easier. It is solely for backend use and can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
+Values are used to increase readability and make analysing data easier.It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
 Think of it as a secondary **id**.
 
+```
+T: Regarding cycling habits
++h3: We are trying to determine trends within cycling styles among staff
++id: cycling
++type: multi
+
+A: I am comfortable in most types of bicycles in most situations
++id: all
++val: advanced
+A: I am comfortable in any type as long as they are appropriate to the occasion (road for asphalt, mountain for off road, etc..)
++id: matching
++val: experienced
+A: I feel confident in a bike, but usually avoid dropbars
++id: dropbar
++val: intermediate
+A: The roads scare me a bit, but I'm generally fine as long as I have a bike that is easy to ride
++id: easy
++val: intermediate
+A: I'm only confident cycling in small streets or the sidewalk
++id: sidewalk
++val: begginer
+```
+
+Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
+
+Note that **ids** are still there. They are how we call answer results. But in this case, we don't need the whole answer, so we use values to summarize our questions.
 
 ***
 ## Scores <a name="score"></a>
 <br>
 
-Very similar to **values**, **scores** are used for internal logic. Actually, even more than values, since they are used to help us classify answers.
+Very similar to **values**, **scores** are used for internal logic. They are used to help us classify answers.
 
-Think of it as internal labels we use to make logic.
+Think of them as internal labels we use to make logic.
+
+```
+T: Regarding cycling habits
++h3: We are trying to determine trends within cyclingtyles among staff
++id: cycling
++type: multi
+
+A: I am comfortable in most types of bicycles in most situations
++id: all
++score: 100
+A: I am comfortable in any type as long as they are appropriate to the occasion (road for asphalt, mountain for off road, etc..)
++id: matching
++score: 80
+A: I feel confident in a bike, but usually avoid dropbars
++id: dropbar
++score: 60
+A: The roads scare me a bit, but I'm generally fine as long as I have a bike that is easy to ride
++id: easy
++score: 40
+A: I'm only confident cycling in small streets or the sidewalk
++id: sidewalk
++score: 20
+```
+Now say we have a complex form where we want to use some logic to determine the suitability of a future project. One part of this calculation involves cycling habits. Weights have been attributed to answers so we can use some simple logic: if score > 60 then viable.
+
+It is a very simple example, but it illustrates the power that having scores gives us to make interactive and advanced forms.
+
 
 ***
 ## Conditionals <a name="conditional"></a>
@@ -752,9 +803,19 @@ As you can see, it can get complicated keeping track of which question will be s
 ## Logic blocks <a name="logic"></a>
 <br>
 
+They enable us to write code freely. We need to open and close the brackets 
 ```
-<l> codecodecode
-code </l>
+<l> </l>
+```
+There is no specific rule or syntax involved here. Examples would be for features that are not included in this wiki, since it would purely be javascript or any other language
+
+```
+<l>
+ code
+    codecode
+        code
+    codecode
+ </l>
 ```
 
 ***
