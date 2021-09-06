@@ -53,15 +53,13 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +placeholder - adds placeholder text to the field
 * +regex - adds regular expressions
 * +expression - adds simple arithmetic expressions
+* +specify - creates a field with +type: short to complement answer (other, specify, etc)
 * S - opens a **section** of questions
 * +grid: creates a table with columns **C** to be filled by the user
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
-* Expression
 * +cond - applies conditional logic. Determines if question is shown
-* +specify - creates a field with +type: short to complement answer (other, specify, etc)
 * +skip - jump to an id
-* C - opens a block of **code**
 * {{pipe}} - display an answer or val
  
 <br>
@@ -623,7 +621,7 @@ As mentioned before, the **C** acts as a question, since technically it is one. 
 ## Values <a name="value"></a>
 <br>
 
-Values are used to increase readability and make analysing data easier.It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
+Values are used to increase readability and make analysing data easier. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
 Think of it as a secondary **id**.
 
@@ -795,9 +793,56 @@ As you can see, it can get complicated keeping track of which question will be s
 ## Skips <a name="skip"></a>
 <br>
 
-+skip: age < 18 = development
+Skips save the users the trouble of going through sections that are not relevant for them. The simplest example would be a registration form for an event that is for people who are over 18 years of age. If under 18, then redirect to the end with a thank you note.
 
-+skip: details
+Just like what we did above in **conditionals**, we are going to keep the example short and do it all under a single section.
+
+The way it works is:
+
+```
++skip: condition1 operator condition2 = redirection
+
+condition1 will be a value: id, value, score, number, and so on..
+operator will be an operator ( + - = * / and so on..)
+condition2 will be a value: id, value, score, number, and so on..
+redirection will the location where the form will take the user if the set condition is met
+```
+```
+S: Our cycling trip
++p: We have been getting a lot of suggestions for a longer cycling trip. Details are still to be announced, but we need to know who is interested, and when, so we can plan ahead.
++id: trip
+
+T: To start off, some of your details
++id: details
++type: short
+A: First name
++id: fname
+A: Last name
++id: lname
+
+T: Email
++type: email
++id: email
+
+T: How old are you?
++type: num
++id: age
++skip: age < 18 = end
+
+T: Which of these dates are most suitable for you?
++id: days
++type: multi
+A: Any date is fine for me
+A: Last weekend of August
+A: Last weekend of September
+A: Other (please specify)
++specify
+
+T: Thank you for your interest. We will be in touch with more information in the future.
++p: Don't worry if you did not fit the criteria for this trip. There will be others. Just remember to check our newsletter.
++id: end
+```
+As previously stated, this is a simplified example. Ideally we would have different end sections for different outcomes.
 
 ***
 ## Logic blocks <a name="logic"></a>
@@ -818,6 +863,48 @@ There is no specific rule or syntax involved here. Examples would be for feature
  </l>
 ```
 
+***
+## Piping <a name="pipe"></a>
+<br>
+
+Piping enables us to display **ids** or **values** across our questions. As simple as that:
+```
+S: Lets get to know you
++id: rego
+
+T: Some of your personal details
++id: details
++type: short
+A: First name
++id: fname
+A: Last name
++id: lname
+
+T: Email
++id: email
++type: email
+
+T: Date of birth
++id: dob
++type: date
+
+T: Mobile
++id: mobile
++type: num
+
+T: Awesome, {{fname}}. Would you like to subscribe to our newsletter?
++id: newsletter
++type: single
+A: No, thanks
+A: Yes, through {{email}}
+A: Yes, but use this email instead
++id: secondaryEmail
++specify
+
+T: Thank you so much for your interest. We will keep your details for future reference.
++id: end
+```
+In this case all we did was display the **ids** for first name and email in our answers. This makes for a more personal engagement with the user.
 ***
 
 <br>
@@ -972,4 +1059,21 @@ C: Total
 ***
 
 <br>
+
+## Back2bikes feedback form <a name="feedbackForm"></a>
+<br>
+
+Desired outcomes:
+
+* Help focus the question to a specific area, eg volunteering/donations/maintenance courses etc
+* Provide information relevant to the selected area 
+* Get them to select a question (and get an answer)
+* If we have satisfied their request already, get them to confirm it
+* Allow them to send through a question if they didn't find out what they needed
+
+<br>
+We'll provide a paragraph of information about the subject. We'll also provide an "Other" option if none of them are applicable.
+
+There will be a box for the question itself, and two buttons, one saying "Submit question" and the other saying "You have answered my question already". Both will submit the data as an email. The subject of the email will have "ANSWERED" at the beginning. We'll also say thank you to the customer.
+***
 
