@@ -1,5 +1,5 @@
 # Schema
-This is an overview on how the elements and the proposed schema would work. Identation is not important at the moment.
+This is an overview on how the elements and schema for the form builder works. Identation is not important.
 
 <br>
 
@@ -59,7 +59,8 @@ This is an overview on how the elements and the proposed schema would work. Iden
 * +val - internal label to represent the answers
 * +score - internal weight attributed to answer
 * +cond - applies conditional logic. Determines if question is shown
-* +skip - jump to an id
+* < l > .. < /l > - logic blocks. For code independent from the schema
+* +skip - jump to an id or value
 * {{pipe}} - display an answer or val
  
 <br>
@@ -71,7 +72,7 @@ This is an overview on how the elements and the proposed schema would work. Iden
 
 The most basic structure consists of a **title (T)** and an **answer (A)**.
 
-The **T** can act as a title only (creates a prompt):
+The **T** can act as a title only (creates a header):
 ```
 T: Personal details
 ```
@@ -156,7 +157,7 @@ T: What is your name?
 +id: fname
 ```
 
-On the other hand, if we have a **type: single** we will have a button that only accept one answer. In this case we have to provide the answers, since there is no text user input:
+On the other hand, if we have a **type: single** we will have a button that only accepts one answer. In this case we have to provide the answers, since there is no text user input:
 
 ```
 T: What is your academic background?
@@ -265,7 +266,7 @@ T: Your opinion is very important to us. Briefly describe what made you choose u
 +id: opinion
 +optional
 ```
-Because every question is set as required, there is no need to set a boolean value.
+By default, every question is set as required unless stated otherwise
 
 <br>
 
@@ -291,7 +292,7 @@ T: I enjoy fixing bikes
 A: Yes
 A: No
 ```
-Just like HTML headers, we can indicate it's proeminence with +h1, h2, h3...
+Just like HTML headers, we can indicate it's proeminence with +h1, h2, h3 .... h7.
 
 <br>
 
@@ -369,6 +370,9 @@ T: Your invoice
 +id: invoice
 +expression: tube * 10
 ```
+
+Here we are multiplying the number of tubes provided by the user by ten, which is the cost of one tube. The value is going to be displayed in **Your invoice**.
+
 <br>
 
 ***
@@ -407,7 +411,7 @@ A: Other (specify)
 In this case, a field will appear when the user selects the answer *other*.
 The **+specify** element will only be activated when the **answer** that nests it is selected.
 
-It is also worth noting that by default, the specify field will be of **type: short**, but it acts as a question, and *can* have its own ids, types, and any other attribute that a question would normaly have, but they are not required:
+It is also worth noting that by default, the specify field will be of **type: short**, but it can also be long, if we choose to do so through **type: long**. They can also have **placeholders**
 
 ```
 T: What is your favourite bike brand
@@ -418,22 +422,18 @@ A: Giant
 +specify: What makes Giant an alluring brand for you?
 +type: long
 +placeholder: Please try to be as specific as possible
-+optional
 
 A: Reid
 id: reid
 +specify: And what is your prefered Reid ride?
-+type: single
-A: Drop bars
-+id: drop
-A: Flat bars
-+id: flat
 
 A: Merida
 A: Specialized
 A: Avanti
 ```
-Here we have a **single** question with 5 answers, and 2 of which have **specify** attributes. As previously said, a specify field will be of type:short by default, but we can override it and apply any element we normally would to a regular question.
+Here we have a **single** question with 5 answers. 2 of which have **specify** attributes. As previously said, a specify field will be of **type:short** by default, but we can override it to make it **long**. 
+
+It is also worth noting that the **specifcy** field can have a title or not. In the first example we don't, because our answer has a title saying (specify) already. But on the second our answer is simply *Giant*, so we set one through *+specify: What makes Giant and alluring brand for you?*.
 
 ***
 ## Sections <a name="section"></a>
@@ -441,7 +441,7 @@ Here we have a **single** question with 5 answers, and 2 of which have **specify
 
 Sections are handy to group related questions. They reduce code repetition and make it easier to organize our data in blocks. A **section** acts as a page. They will end at the start of another section.
 
-They also provide us with the opportunity to nest questions. That allows for us to determine datasets within that **section:**
+They also provide us with the opportunity to nest questions. That allows for us to determine datasets within that **section**:
 
 ```
 S: Welcome to Back2bikes. Let's get you started
@@ -520,7 +520,9 @@ A: Mobile number
 +id: phone
 ```
 Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **details-name** or **details-phone**.
-The same applies to **Your cycling habbits**
+The same applies to **Your cycling habits**
+
+To keep it short, we have a **section** with two question groups determined by *Personal details* and *Your cycling habits*. Ideally, we would have 2 sections, one for every group.
 
 <br>
 
@@ -582,7 +584,7 @@ T: Try to be as specific as possible
 +open: 2
 +size: 20
 ```
-Here we initialized a **grid** which is ordered in an ascending fashion through **+numbered**, where the last two lines will always be empty **+open: 2** so that the user can input data.
+Here we initialized a **grid** which is ordered in an ascending fashion through **+numbered**, where the last two lines will always be empty **+open: 2** so that the user can input more data.
 
 Also, the whole **grid** will not have more 20 rows, as defined by **+size: 20**. This is mostly a security feature, and is optional.
 
@@ -623,7 +625,7 @@ As mentioned before, the **C** acts as a question, since technically it is one. 
 
 Values are used to increase readability and make analysing data easier. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
-Think of it as a secondary **id**.
+Think of them as a secondary **ids**.
 
 ```
 T: Regarding cycling habits
@@ -650,7 +652,9 @@ A: I'm only confident cycling in small streets or the sidewalk
 
 Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
 
-Note that **ids** are still there. They are how we call answer results. But in this case, we don't need the whole answer, so we use values to summarize our questions.
+Note that **ids** are still there. They are how we call answer results, and are technically more important. But in this case, we don't need the whole answer, so we use values to summarize our questions.
+
+<br>
 
 ***
 ## Scores <a name="score"></a>
@@ -662,7 +666,7 @@ Think of them as internal labels we use to make logic.
 
 ```
 T: Regarding cycling habits
-+h3: We are trying to determine trends within cyclingtyles among staff
++h3: We are trying to determine trends within cycling styles among staff
 +id: cycling
 +type: multi
 
@@ -682,12 +686,15 @@ A: I'm only confident cycling in small streets or the sidewalk
 +id: sidewalk
 +score: 20
 ```
-Now say we have a complex form where we want to use some logic to determine the suitability of a future project. One part of this calculation involves cycling habits. Weights have been attributed to answers so we can use some simple logic: if score > 60 then viable.
+Now say we have a complex form where we want to use some logic to determine the suitability of a future project. One part of this calculation involves cycling habits. Weights have been attributed to answers so we can use some simple logic. A very basic example would be: if score > 60 then viable.
 
 It is a very simple example, but it illustrates the power that having scores gives us to make interactive and advanced forms.
 
+<br>
 
 ***
+<br>
+
 ## Conditionals <a name="conditional"></a>
 <br>
 
@@ -789,7 +796,12 @@ T: Awesome! We look forward to seeing you on the workshop. You will be receiving
 For a good design, we would have used a different section for the development team. But like we said, to illustrate the usefullness of **+cond**, and simplicity sake, we have it all under the same example.
 
 As you can see, it can get complicated keeping track of which question will be shown or not. **skips** are usefull because of that. More on them below. For now, what we have here is that **cond** creates a condition that will determine whether or not the question is shown.
+
+<br>
+
 ***
+<br>
+
 ## Skips <a name="skip"></a>
 <br>
 
@@ -842,9 +854,15 @@ T: Thank you for your interest. We will be in touch with more information in the
 +p: Don't worry if you did not fit the criteria for this trip. There will be others. Just remember to check our newsletter.
 +id: end
 ```
+So here we have set that if the user age is below 18, the form will skip to the end
+
 As previously stated, this is a simplified example. Ideally we would have different end sections for different outcomes.
 
+<br>
+
 ***
+<br>
+
 ## Logic blocks <a name="logic"></a>
 <br>
 
@@ -863,7 +881,11 @@ There is no specific rule or syntax involved here. Examples would be for feature
  </l>
 ```
 
+<br>
+
 ***
+<br>
+
 ## Piping <a name="pipe"></a>
 <br>
 
@@ -905,11 +927,15 @@ T: Thank you so much for your interest. We will keep your details for future ref
 +id: end
 ```
 In this case all we did was display the **ids** for first name and email in our answers. This makes for a more personal engagement with the user.
+
+<br>
+
 ***
 
 <br>
 
 ## Back2Bikes registration form <a name="bikesRego"></a>
+
 <br>
 
 Following is a schema for the current <a href="https://staging.back2bikes.com.au/add">Back2Bikes registration form</a>
