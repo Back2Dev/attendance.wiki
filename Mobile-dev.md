@@ -24,8 +24,8 @@ App.configurePlugin('cordova-plugin-googleplus', {
 
 5. Run it with `meteor npm run ios` which will start building the project in `.meteor/local/cordova-build`. Once the local server is spun up, xcode will launch. 
 
-6. In Xcode, do the following 
-* https://guide.meteor.com/cordova.html#running-on-ios
-* https://guide.meteor.com/cordova.html#remote-debugging-ios 
+6. In Xcode, do the following https://guide.meteor.com/cordova.html#running-on-ios
+
+7. Enable debugging the client app using safari devtools https://guide.meteor.com/cordova.html#remote-debugging-ios 
 
 After signing into the b2b-app, tapping the burger menu will not show admin menu. To get around it, open up safari on the server and in the menubar `develop > simulator > localhost (under b2b-app)` will bring up the devtools. Go to `storage` tab, `local storage` in the  left sidebar and update the `viewas` key with a value `ADM`. Click the reload button (3rd button in devtools)
