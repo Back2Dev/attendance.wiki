@@ -20,9 +20,9 @@ App.configurePlugin('cordova-plugin-googleplus', {
 })
 ```
 
-4. In `package.json` add a new script: `"ios": "meteor run ios-device --mobile-server 192.168.1.4:3000 --settings dev.settings.json"`. Ensure the IP & port matches the local server.
+4. In `package.json` add a new script: `"debug-ios": "meteor run ios-device --mobile-server 192.168.1.4:3000 --settings dev.settings.json --exclude-archs web.browser,web.browser.legacy"`. Ensure the IP matches the local server.
 
-5. Run it with `meteor npm run ios` which will start building the project in `.meteor/local/cordova-build`. Once the local server is spun up, xcode will launch. 
+5. Run it with `meteor npm run debug-ios` which will start building the project in `.meteor/local/cordova-build`. Once the local server is spun up, xcode will launch. 
 
 6. In Xcode, do the following https://guide.meteor.com/cordova.html#running-on-ios
 
