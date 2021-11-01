@@ -1,3 +1,39 @@
+## Project navigation
+
+```
+b2b-app/imports/ui/admin/forms/survey-builder/
+├── components
+│   ├── core					
+│   ├── panels
+│   ├── layouts
+│   └── types					
+├── context
+├── hooks
+├── recoil
+│   ├── atoms
+│   └── hooks
+├── utils
+├── views						
+├── data-cache.js
+└── index.js
+```
+
+* `components`
+  * `/core`: shared basic general purpose building blocks. eg. checkbox, select, button, etc
+  * `/panels`: groups a set of functionality together such as canvas, inspector, parts, toolbar 
+  * `/layouts`: the arrangement and sizing of various panel containers and renders overall app shell
+  * `/types`: question type components such as short, single, multi, etc
+  * `/*`: any other components that are reused in the builder, mostly by question types. These are more feature specific and complicated than a `core` component and might even be built using a combination of them. Eg. `question` is an editable label based on `core/inline-edit` 
+* `context`: shared state providers such as drag and drop and window size detection
+* `hooks`: hooks that can be reused in components
+* `recoil`
+  * `/atoms`: for directly manipulating recoil state. It stores anything from question type state to dnd state
+  * `/hooks`: convenience abstractions around recoil atoms that make it easier to read/write recoil state
+* `utils`: general utilities like list manipulation, debugging
+* `views`: shows an entire screen of the builder, whether it be for desktop or mobile. In mobile, there can be different screens depending on where the user has navigated such as the main screen or the edit screen
+* `data-cache.js`: when the builder first renders, it checks if it needs to load the builder with question types. If there is any JSON from the parser, it is read by this module where it is validated and transformed into a shape that each question type understands.
+* `builder.js`: entry point of the survey-builder 
+
 <h2>Test code in an isolated environment (Storybook)</h2>
 <ul>
 <li>Storybook is a great tool to test your new frontend feature in an isolated environment, without worrying about the new feature to crash the current project.</li>
