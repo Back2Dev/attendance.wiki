@@ -34,6 +34,8 @@ b2b-app/imports/ui/admin/forms/survey-builder/
 * `data-cache.js`: when the builder first renders, it checks if it needs to load the builder with question types. If there is any JSON from the parser, it is read by this module where it is validated and transformed into a shape that each question type understands.
 * `builder.js`: entry point of the survey-builder 
 
+To form a better understanding what the components do and how they all fit together, you can `npm run storybook`
+
 <h2>Test code in an isolated environment (Storybook)</h2>
 <ul>
 <li>Storybook is a great tool to test your new frontend feature in an isolated environment, without worrying about the new feature to crash the current project.</li>
