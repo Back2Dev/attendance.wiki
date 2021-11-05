@@ -15,11 +15,11 @@ b2b-app/imports/ui/admin/forms/survey-builder/
 ├── utils
 ├── views						
 ├── data-cache.js
-└── index.js
+└── builder.js
 ```
 
 * `components`
-  * `/core`: shared basic general purpose building blocks. eg. checkbox, select, button, etc
+  * `/core`: basic general purpose building blocks. eg. checkbox, select, button, etc
   * `/panels`: groups a set of functionality together such as canvas, inspector, parts, toolbar 
   * `/layouts`: the arrangement and sizing of various panel containers and renders overall app shell
   * `/types`: question type components such as short, single, multi, etc
@@ -35,6 +35,86 @@ b2b-app/imports/ui/admin/forms/survey-builder/
 * `builder.js`: entry point of the survey-builder 
 
 To form a better understanding what the components do and how they all fit together, you can `npm run storybook`
+
+## Creating a Question Type
+At a high level, creating a new question type involves:
+1. __Naming a question type__: This name needs to be unique among all question type names and will be used by the editor to look up configuration information.
+2. __Writing the form element component__: This should _resemble the appearance_ of the actual element. For example, a date question type only needs to look like a date field and not actually implement the date picking functionality. User interactions like editing in-place field labels should also be done here. Any data that will eventually be stored in the JSON schema needs to use Recoil state so that they can be shared with the rest of the editor. Eg. question label, choice labels 
+3. __Writing the Inspector Properties component__: When an element is selected, the Inspector in the right sidebar displays extra properties that can be configured for that element. These include [plus operator](https://github.com/Back2bikes/attendance/wiki/Forms-syntax#the-plus-operator--) properties that a user filling in the form doesn't normally see and are used behind-the-scenes. Eg. `+val`, `+id`
+4. __Mapping JSON data to Recoil state__: If there is data to load into question types, this map acts as a transform to help get the data into a shape that the React component understands, extracting only what it needs from the JSON schema.
+5. __Mapping the Recoil state to source__: To apply the changes made in the DnD editor, the state needs to be mapped back to [source code](https://github.com/Back2bikes/attendance/wiki/Forms-syntax) so that the text editor can be parsed correctly
+
+### File Overview
+Let's dive deeper into the file structure and conventions. These aren't hard set rules so things may change over time as we find better ways of creating question types, but if everyone follows a similar process it will make maintenance easier.
+
+Currently in `/types` we have: `Single`, `Short` and `Placeholder`. `Placeholder` is not an actual question type but if the editor tries loading a question type for which no implementation exists, it will render by default. For now, we'll use `Single` to demonstrate how we build question types since it's fully working. 
+
+Let's take a look at the file structure:
+```
+/types/single
+├── index.js
+├── inner.js
+├── item.js					
+└── single.js
+```
+Ignore `*.stories.js` as its only used for manual testing in Storybook which we'll cover later. We won't explain `item.js` as it's just a React component for rendering the radio buttons.
+
+#### index.js
+We're simply re-exporting `single.js` so it makes importing convenient. All exports in survey-builder use the named export syntax as I find VS Code does auto-completion better and when we need to export everything, we can simply use aggregation `export * from ...`
+
+#### single.js
+This module is the glue that brings everything together. Let's take a look what's inside.
+
+##### `Single` | React component
+This is the wrapper component around the actual  element - `inner.js`. You need to wrap your implementation in a `Frame` component which handles deleting, selecting and moving a question type instance. 
+
+This component should have 2 props: 
+* `pid`: (_part id: string_) is the `id` from the JSON parser if we're loading data for a question type or it will be a globally unique auto generated id if we're adding a new question to the editor
+* `index`: is the position of the element in the form and is used by `Frame` to enable drag and drop. The index needs to be passed thru to `Frame`.
+ 
+##### `mapDataToAtom` | function (data: Object)
+When the editor renders for the first time, the parsed JSON is passed to the `data-cache` module where it is reshaped into an object keyed by question `id`. During this process, it extracts only the relevant data for a question type and passes it as an argument to the appropriate `mapDataToAtom` function based on the question `type` field. 
+
+At this point you might be asking why we have a mapping function in the first place. Why don't we just initialise `Single` with whatever data comes in? Well, what happens if the parsed JSON syntax changes? Suppose the names or even the shape of data gets updated. Now our component's state that relied on this structure and whatever touches it has to be updated - a painful refactor. By providing this mapping function, all you'd need to do is update this map and the question type will just work. 
+
+Another reason is it allows you to remap the fields to whatever shape you want. It is a good idea to use SimpleSchema to validate the shape to catch any errors before the editor tries rendering `inner.js`. 
+
+##### `InspectorProperties` | React component
+This renders the `Inspector` sidebar content for the question type. There are 2 components to help make rendering properties easier. 
+* `Inspector.Section` adds a header and groups properties together
+* `Inspector.Property` will render one or more pairs of label and text fields given a path prop. A `path` is a string specifying the part of the state you want. 
+
+Look at the state in `mapDataToAtom` which has an answers array. When we render `<Inspector.Property path="answers" />`, the component will recursively render labels and fields for that array. It works for objects as well. By default, the labels use the state's key names. If you want to customise it, the `relabel` prop is a function or string that lets you remap the state keys to new labels. 
+
+##### `singleAtom` | [Recoil Atom](https://recoiljs.org/docs/basic-tutorial/atoms)
+Recoil exports an Atom function for creating single units of state that can be read/written to using an API similar to `useState`. But defining one atom for our question type isn't what we want since the editor can contain many question type instances, each with different values. For that, we can use [atom families](https://recoiljs.org/docs/api-reference/utils/atomFamily). 
+
+Even though the editor doesn't use it, the `key` field is required by Recoil, so just make it a unique serializable name. The `default` field defines the initial shape of our state. You can give it any object you want. 
+
+In `SingleAtom`, notice we're using a function which allows us to lazily evaluate what the initial value will be. The `answers` array will contain a single object with `name` and `val`. We have to use a function because if we defined `default` as an object 
+```
+default: {
+	// other state, 
+	answers: [makeListItem(defaultAnswer)] 
+}
+``` 
+the first answer item for _every_ Single instance would refer to the same object. 
+
+The `effects_UNSTABLE` field is how we initialise our `Single` atom. Notice it's a function with a `pid` argument. This parameter is what's used to distinguish between different `Single` atoms in an atom family. You can pass as many parameters as you want into the function so long as they can be serialised, Recoil will retrieve the right atom state. When you want to read from an atom family, you simply pass the argument in like so `const stateForSomePid = useRecoilValue(Single('some-pid'))`. 
+
+Let's get back to the effect function. The return value is an array whose elements are functions that causes some effect. The first argument exposes an object of Recoil callbacks and we pull out `setSelf` because we want to set/initialise this atom when the editor first renders. `dataCache.getQuestion(pid)` retrieves the transformed state from the data cache which we defined in the `mapDataToAtom` function earlier and if state exists for this particular `pid`, we populate the state by calling `setSelf`, otherwise we use the default value. 
+
+##### `singleSource` | [Recoil Selector](https://recoiljs.org/docs/basic-tutorial/selectors)
+With the `Single` atom holding state, we need a way to transform it back to the JSON schema. Recoil selectors allow us to _derive state from an atom_ by giving access to any atom/s we want and returning any value based off it. To read the value of a selector, Recoil uses the same API as it does to read atoms. 
+
+`singleSource` gets the `Single` atom and returns the schema formatted string. Similar to how atoms have atom families, we also have selector families to enable deriving state from atom families. The major difference is we have a `get` field which, just like the effects in atom families, is a function that lets us pull out Recoil callbacks. The `get` callback retrieves the state of the `Single` atom and returns a schema source snippet. 
+
+##### TypeRegistry | function 
+One of the problems with building question types for the editor is figuring out how they plug into the editor. Importing each and every question type atom/component at every point where the editor needs it is not scalable. The `TypeRegistry` allows question types to register all the pieces described earlier to a unique string so that the editor can retrieve whatever it needs when the time comes. This idea was inspired by a solution for [Redux modules and code-splitting](https://nicolasgallagher.com/redux-modules-and-code-splitting/). Doing it this way gives us the option to code split later on. Right now, all question types are loaded.   
+
+#### Final touches
+
+Add your question type export into `types/index.js` so it gets loaded into the editor and test it out! 
 
 <h2>Test code in an isolated environment (Storybook)</h2>
 <ul>
