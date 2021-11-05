@@ -35,7 +35,9 @@ b2b-app/imports/ui/admin/forms/survey-builder/
 * `data-cache.js`: when the builder first renders, it checks if it needs to load the builder with question types. If there is any JSON from the parser, it is read by this module where it is validated and transformed into a shape that each question type understands.
 * `builder.js`: entry point of the survey-builder 
 
-You can play around with each component by running `npm run storybook`
+You can play around with each component by running `npm run storybook`. 
+
+Throughout the project, you might notice we use absolute imports such as `import ... from '$sb/views/builder'`. This is a lot easier than using relative paths and having to figure out the right number of 'levels' you need to go back. `$sb` points to `b2b-app/imports/ui/admin/forms/survey-builder/`. VS Code autocompletes using this alias because it's configured inside `project-root/jsconfig.json` and the 'babel-plugin-module-resolver' package allows it to be resolved at project build time. See `project-root/.babelrc`.
 
 ## Creating a Question Type
 At a high level, creating a new question type involves:
