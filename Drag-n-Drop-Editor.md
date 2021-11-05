@@ -1,4 +1,5 @@
 ## Project navigation
+`tim-survey-builder` branch
 
 ```
 b2b-app/imports/ui/admin/forms/survey-builder/
@@ -19,22 +20,22 @@ b2b-app/imports/ui/admin/forms/survey-builder/
 ```
 
 * `components`
-  * `/core`: basic general purpose building blocks. eg. checkbox, select, button, etc
+  * `/core`: basic general purpose building blocks. eg. checkbox, select, button
   * `/panels`: groups a set of functionality together such as canvas, inspector, parts, toolbar 
   * `/layouts`: the arrangement and sizing of various panel containers and renders overall app shell
-  * `/types`: question type components such as short, single, multi, etc
-  * `/*`: any other components that are reused in the builder, mostly by question types. These are more feature specific and complicated than a `core` component and might even be built using a combination of them. Eg. `question` is an editable label based on `core/inline-edit` 
+  * `/types`: question type components such as short, single, multi
+  * `/*`: any other components that are reused in the builder, mostly by question types. More complicated than `core`. Eg. `question` is an editable label based on `core/inline-edit` 
 * `context`: shared state providers such as drag and drop and window size detection
 * `hooks`: hooks that can be reused in components
 * `recoil`
-  * `/atoms`: for directly manipulating recoil state. It stores anything from question type state to dnd state
+  * `/atoms`: for directly manipulating recoil state. It stores anything from question type state to DnD state
   * `/hooks`: convenience abstractions around recoil atoms that make it easier to read/write recoil state
 * `utils`: general utilities like list manipulation, debugging
 * `views`: shows an entire screen of the builder, whether it be for desktop or mobile. In mobile, there can be different screens depending on where the user has navigated such as the main screen or the edit screen
 * `data-cache.js`: when the builder first renders, it checks if it needs to load the builder with question types. If there is any JSON from the parser, it is read by this module where it is validated and transformed into a shape that each question type understands.
 * `builder.js`: entry point of the survey-builder 
 
-To form a better understanding what the components do and how they all fit together, you can `npm run storybook`
+You can play around with each component by running `npm run storybook`
 
 ## Creating a Question Type
 At a high level, creating a new question type involves:
@@ -138,6 +139,9 @@ Add your question type export into `types/index.js` so it gets loaded into the e
 <li>Create a hook to retrieve data from the atom that you just created from. See "use-short.js" or "use-single.js" for example.</li>
 </ol>
 <br>
+
+## Debugging Recoil state
+Thankfully, the Recoil community has created `recoil-devtools` which we added to the editor in `/utils/recoil-devtools.js`. Hit `ctrl-H` to view recoil state within the app. For other keyboard shortcuts, check the module.  
 
 <h3>How data validation work, and how data from Text Editor flows into question type</h3>
 <ol>
