@@ -87,30 +87,23 @@ This renders the `Inspector` sidebar content for the question type. There are 2 
 Look at the state in `mapDataToAtom` which has an answers array. When we render `<Inspector.Property path="answers" />`, the component will recursively render labels and fields for that array. It works for objects as well. By default, the labels use the state's key names. If you want to customise it, the `relabel` prop is a function or string that lets you remap the state keys to new labels. 
 
 ##### `singleAtom` | [Recoil Atom](https://recoiljs.org/docs/basic-tutorial/atoms)
-Recoil exports an Atom function for creating single units of state that can be read/written to using an API similar to `useState`. But defining one atom for our question type isn't what we want since the editor can contain many question type instances, each with different values. For that, we can use [atom families](https://recoiljs.org/docs/api-reference/utils/atomFamily). 
+Recoil exports an Atom function for creating single units of state that can be read/written to using an API similar to `useState`. But defining one atom for our question type isn't what we want since the editor can contain many instances, each with different values. For that, we can use [atom families](https://recoiljs.org/docs/api-reference/utils/atomFamily). 
 
-Even though the editor doesn't use it, the `key` field is required by Recoil, so just make it a unique serializable name. The `default` field defines the initial shape of our state. You can give it any object you want. 
+Even though the editor doesn't use it, the `key` field is required by Recoil, so just give it a unique name. The `default` field defines the initial shape of our state which can be anything. 
 
-In `SingleAtom`, notice we're using a function which allows us to lazily evaluate what the initial value will be. The `answers` array will contain a single object with `name` and `val`. We have to use a function because if we defined `default` as an object 
-```
-default: {
-	// other state, 
-	answers: [makeListItem(defaultAnswer)] 
-}
-``` 
-the first answer item for _every_ Single instance would refer to the same object. 
+In `SingleAtom`, we're using a function to lazily evaluate the initial value so that the first answer item for _every_ Single instance won't refer to the same object. 
 
-The `effects_UNSTABLE` field is how we initialise our `Single` atom. Notice it's a function with a `pid` argument. This parameter is what's used to distinguish between different `Single` atoms in an atom family. You can pass as many parameters as you want into the function so long as they can be serialised, Recoil will retrieve the right atom state. When you want to read from an atom family, you simply pass the argument in like so `const stateForSomePid = useRecoilValue(Single('some-pid'))`. 
+The `effects_UNSTABLE` field is how we initialise our `Single` atom. Notice it's a function with a `pid` argument. This parameter is what's used to distinguish between different `Single` atoms in an atom family. You can pass as many parameters as you want into the function so long as they can be serialised, Recoil will retrieve the right atom. When you want to read from an atom family, you simply pass the argument in like so `const state = useRecoilValue(Single('some-pid'))`. 
 
-Let's get back to the effect function. The return value is an array whose elements are functions that causes some effect. The first argument exposes an object of Recoil callbacks and we pull out `setSelf` because we want to set/initialise this atom when the editor first renders. `dataCache.getQuestion(pid)` retrieves the transformed state from the data cache which we defined in the `mapDataToAtom` function earlier and if state exists for this particular `pid`, we populate the state by calling `setSelf`, otherwise we use the default value. 
+Let's get back to the effect function. The return value is an array whose elements are functions that causes some effect. The first argument exposes an object of Recoil callbacks and we pull out `setSelf` because we want to initialise this atom when the editor first renders. `dataCache.getQuestion(pid)` retrieves what we defined in the `mapDataToAtom` function earlier and if something exists for this `pid`, we populate the atom, otherwise we use the default value. 
 
 ##### `singleSource` | [Recoil Selector](https://recoiljs.org/docs/basic-tutorial/selectors)
 With the `Single` atom holding state, we need a way to transform it back to the JSON schema. Recoil selectors allow us to _derive state from an atom_ by giving access to any atom/s we want and returning any value based off it. To read the value of a selector, Recoil uses the same API as it does to read atoms. 
 
-`singleSource` gets the `Single` atom and returns the schema formatted string. Similar to how atoms have atom families, we also have selector families to enable deriving state from atom families. The major difference is we have a `get` field which, just like the effects in atom families, is a function that lets us pull out Recoil callbacks. The `get` callback retrieves the state of the `Single` atom and returns a schema source snippet. 
+`singleSource` gets the `Single` atom and returns the schema formatted string. Similar to how atoms have atom families, we also have selector families. The editor will grab this output when the user hits the 'save' button in the toolbar. 
 
 ##### TypeRegistry | function 
-One of the problems with building question types for the editor is figuring out how they plug into the editor. Importing each and every question type atom/component at every point where the editor needs it is not scalable. The `TypeRegistry` allows question types to register all the pieces described earlier to a unique string so that the editor can retrieve whatever it needs when the time comes. This idea was inspired by a solution for [Redux modules and code-splitting](https://nicolasgallagher.com/redux-modules-and-code-splitting/). Doing it this way gives us the option to code split later on. Right now, all question types are loaded.   
+One problem with building so many question types is figuring out how they should plug into the editor. Importing each and every question type atom/component at every point where the editor needs it is not scalable. The `TypeRegistry` allows question types to link all the pieces to a unique string so that the editor can retrieve whatever it needs when the time comes. This idea was inspired by a solution for [Redux modules and code-splitting](https://nicolasgallagher.com/redux-modules-and-code-splitting/).   
 
 #### Final touches
 
@@ -166,6 +159,7 @@ Add your question type export into `types/index.js` so it gets loaded into the e
 <li>Source: This is the source when you created Atom family for your question type (read "Hook atom to a question type")</li>
 <li>mapDataToAtom: This is the component that read data from Text Editor,and validate the data</li>
 <li>atom: This is the atom that you created to pass on the data from components to components (read "Hook atom to a question type")</li>
+<li>InspectorProperties: This is a component for rendering the inspector properties when the question type is selected</li>
 </ol>
 </ul>
 <br>
