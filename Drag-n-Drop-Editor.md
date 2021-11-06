@@ -1,5 +1,3 @@
-# Drag and Drop Editor
-
 A graphical mode frontend for building forms using our [forms syntax](https://github.com/Back2bikes/attendance/wiki/Forms-syntax). 
 
 Watch the talk we gave about the form builder at Meteor Impact Conf 2021
