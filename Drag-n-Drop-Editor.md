@@ -1,3 +1,42 @@
+# Drag and Drop Editor
+
+A graphical mode frontend for building forms using our [forms syntax](https://github.com/Back2bikes/attendance/wiki/Forms-syntax). 
+
+Watch the talk we gave about the form builder at Meteor Impact Conf 2021
+ 
+[Abstractions on top of Uniforms](https://impact.meteor.com/meetings/virtual/2xhACEmDQbt8kBL2z)
+
+## Quickstart
+
+### Storybook dev
+
+Test the builder in isolation and component playground with [Storybook](https://storybook.js.org/). 
+
+`npm run storybook`
+
+Visit `http://localhost:3076` in the browser. Some places to help get started: 
+
+* `views/builder/default` to view the entire editor with a blank slate. Change to mobile view by clicking the [viewport button in the toolbar](https://storybook.js.org/docs/react/get-started/browse-stories#toolbar)
+* `views/builder/load valid data` to view pre-loaded data
+* `panels` are the separate groups of components that make up the entire builder interface
+* `core/inline edit` is an editable label component that's useful for creating question types
+* `types/single/default` is a fully working question type
+* `frame/default` is a wrapper around question types that allow drag and drop, deleting and selecting in the editor
+
+### Meteor dev
+
+Test the builder within the project.
+
+`meteor npm run debug-local`
+
+Visit `http://localhost:4090` and login as an admin user. In the menu, go to `admin/forms`. There is a known bug where these items are not shown and instead you might see `About`, `News` & `Contact us`. To fix it, you need to open the devtools and find the local storage `viewas` key and update the value from `undefined` to `ADM`. In chrome, this is located in `Application` tab, expand `Local Storage > localhost:4090`. In firefox, `Storage` tab, `Local Storage > localhost:4090`
+
+Click on `Add` button, leaving everything with default values and give it a version number 1 and tick the active checkbox.
+
+Click the pencil icon to launch the text editor mode. Hit the play button to generate the parsed JSON and preview the form. Hit the cog icon and click `drag and drop` to view in graphical mode. 
+
+Make some changes in the DnD editor and when you're satisfied, click the `save` button. Hit the cog icon and click on `single` to switch back to text mode and the text editor should reflect the changes made. Hit the play button once more to preview the final result.
+
 ## Project navigation
 `tim-survey-builder` branch
 
