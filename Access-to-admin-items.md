@@ -21,7 +21,7 @@ Type .help for additional help.
 Replace `userId` with your userId from the database (something like `jCPns8sBA66EvK7DK`:
 
 ```
-> Package['alanning:roles'].Roles.addUsersToRoles('userId', ['ADM','COA','MEM')
+> Package['alanning:roles'].Roles.addUsersToRoles('userId', ['ADM','COA','MEM'])
 ```
 
 And you should now have access.
