@@ -187,10 +187,10 @@ single - tick box that only accepts one answer
 multi - tick box that accepts multiple answers
 dropdown - dropdown bar selector
 grid - more about it on the grid section
-avatar - allows the user to choose from a set of avatars or upload his own picture
+file - allows the user to upload files (image, pdf, doc, etc)
 calc - opens a display only question. Used to make simple calculations. Has to be used in conjunction with +expression
 ```
-Since there is no text written by the user, we have to provide all answers for these types, with the exception of **avatar and grid**.
+Since there is no text written by the user, we have to provide all answers for these types, with the exception of **file and grid**.
 
 It is also worth noting that **types** are inherited from their parents:
 ```
