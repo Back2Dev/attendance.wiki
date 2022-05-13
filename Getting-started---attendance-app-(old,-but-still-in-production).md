@@ -3,7 +3,7 @@
 git@github.com:Back2bikes/attendance.git
 ```
 
-Install the meteor
+Install Meteor
 `
 https://www.meteor.com/developers/install
 `
@@ -11,9 +11,10 @@ https://www.meteor.com/developers/install
 go to the directory `attendance/meteor-app`
 then run the command `meteor npm install`
 
-Finally, run the command `meteor npm run debug`
+Finally, run the command `npm run debug`
 
 The above command will execute the script which defined in `package.json` file: `scripts.debug`
+_this command assumes you are running mongodb as a standalone server_
 
 You may want to run the app with meteor builtin mongodb with the command: `meteor npm run debug-local`
 
