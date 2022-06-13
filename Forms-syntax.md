@@ -12,16 +12,19 @@ This is an overview on how the elements and schema for the form builder works. I
 * [The plus operator (+)](#element)
 * [Types](#type)
 * [IDs](#id)
+* [Values](#value)
 * [Optional](#optional)
 * [Headers](#header)
 * [Paragraphs](#paragraph)
 * [Placeholders](#placeholder)
+* [Tooltips](#tooltip)
+* [Notes](#note)
+* [Populate](#populate)
 * [Expressions](#expression)
 * [Regular expressions](#regex)
 * [Specify](#specify)
 * [Sections](#section)
 * [Grids/Tables](#grid)
-* [Values](#value)
 * [Scores](#score)
 * [Conditionals](#conditional)
 * [Logic blocks](#logic)
@@ -32,8 +35,6 @@ This is an overview on how the elements and schema for the form builder works. I
 
 * [Back2bikes registration form](#bikesRego)
 * [Quick invoices](#quickInvoice)
-* [Back2bikes feedback form](#bikesFeedback)
-* [Great ocean sports festival registration](#greatOcean)
 
 <br>
 
@@ -47,16 +48,16 @@ This is an overview on how the elements and schema for the form builder works. I
 * "+" - operator to add elements
 * +type - how the answer is going to be presented (short, long, multi, single, dropbox, email, address, date, etc)
 * +id - internal identifier for element referencing
-* +optional - make a question optional
-* +hX - header, where **X** is the number indicating size
-* +p - a paragraph so we can add text
+* +val - internal identifier for answer referencing
+* +optional - make the optional
+* +h - sub header for adding descriptions to questions
+* +p - makes the question a title only (no answers)
 * +placeholder - adds placeholder text to the field
 * +regex - adds regular expressions
 * +expression - adds simple arithmetic expressions
 * +specify - creates a field with +type: short to complement answer (other, specify, etc)
+* +grid: creates a table to be filled by the user
 * S - opens a **section** of questions
-* +grid: creates a table with columns **C** to be filled by the user
-* +val - internal label to represent the answers
 * +score - internal weight attributed to answer
 * +cond - applies conditional logic. Determines if question is shown
 * < l > .. < /l > - logic blocks. For code independent from the schema
@@ -72,9 +73,10 @@ This is an overview on how the elements and schema for the form builder works. I
 
 The most basic structure consists of a **title (T)** and an **answer (A)**.
 
-The **T** can act as a title only (creates a header):
+The **t** can act as a title only (creates a header):
 ```
 T: Personal details
++type: paragraph
 ```
 Or as a block containing one or more **answers**. In which  cases, the **T** will require at least a **type**, and an **id**. You can also give **ids** to headers, so that you can have a handy way to call its data
 ```
@@ -83,12 +85,12 @@ T: Personal details
 +id: details
 
 A: First name
-+id: fname
++val: fname
 
 A: Last name
-+id: lname
++val: lname
 ```
-Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate its value, since it will be whatever the user inputs. And if we ever need it we can just call its **id: fname/lname**
+Because in this case the answer is going to be a user input **(short)**, we don't need to instantiate its value, since it will be whatever the user inputs. And if we ever need it we can just call its **val: fname**
 
 Just like questions, answers can have their own properties too:
 
@@ -186,11 +188,14 @@ Other types are:
 single - tick box that only accepts one answer
 multi - tick box that accepts multiple answers
 dropdown - dropdown bar selector
+scale - rating from 1 to 10
+paragraph - makes the question a title only (no answers)
 grid - more about it on the grid section
 file - allows the user to upload files (image, pdf, doc, etc)
+signature - drawable box
 calc - opens a display only question. Used to make simple calculations. Has to be used in conjunction with +expression
 ```
-Since there is no text written by the user, we have to provide all answers for these types, with the exception of **file and grid**.
+Since there is no text written by the user, we have to provide all answers for these types, with the exception of **scale, grid, file, and signature**.
 
 It is also worth noting that **types** are inherited from their parents:
 ```
@@ -199,14 +204,14 @@ T: What is your name?
 +id fullName
 
 A: First name
-+id: fname
++val: fname
 
 A: Last name
-+id: lname
++val: lname
 ```
 In this case we did not have to specify each answer type, since they were inherited by **fullName**. Also, note that although we have **type: short**, we are instantiating **A** with a title because our **T** is nesting multiple answers. 
 
-So we can either call **fullName** and get both, or do it individually through **fullName-fname** or **fullName-lname**. This not only reduces code, but makes for a cleaner form since in this case, first name and last name are all part of **What is your name**.
+So we can either call **fullName** and get both, or do it individually through **fname**. This not only reduces code, but makes for a cleaner form since in this case, first name and last name are all part of **What is your name**.
 
 <br>
 
@@ -249,7 +254,40 @@ A: Yes
 A: No
 ```
 
-Let's say in this case we have a very big form with different **sections**, and the **id: tube** is used in another **question** from a different section. If we ever need to know how many times the user has changed tubes, all we have to do is ask for **id: bikeFixing-tube**. This way we avoid conflicts and can pinpoint with precision where our data is coming from.
+Let's say in this case we have a very big form with different **sections**, and the **id: tube** is used in another **question** from a different section. If we ever need to know how many times the user has changed tubes, all we have to do is ask for **id: bikeFixing.tube**. This way we avoid conflicts and can pinpoint with precision where our data is coming from.
+
+<br>
+
+***
+
+## Values <a name="value"></a>
+<br>
+
+Does the same thing the **id** does, but for **answers**. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
+
+For now, think of them as a secondary **id**.
+
+```
+T: Regarding cycling habits
++h: We are trying to determine trends within cycling styles among staff
++id: cycling
++type: multi
+
+A: I am comfortable in most types of bicycles in most situations
++val: advanced
+A: I am comfortable in any type as long as they are appropriate to the occasion (road for asphalt, mountain for off road, etc..)
++val: experienced
+A: I feel confident in a bike, but usually avoid dropbars
++val: intermediate
+A: The roads scare me a bit, but I'm generally fine as long as I have a bike that is easy to ride
++val: intermediate
+A: I'm only confident cycling in small streets or the sidewalk
++val: begginer
+```
+
+Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
+
+Note that **ids** are still there. They are how we call question results. But in this case, we don't need the whole answer, so we use values to summarize our questions.
 
 <br>
 
@@ -257,7 +295,7 @@ Let's say in this case we have a very big form with different **sections**, and 
 ## Optional <a name="optional"></a>
 <br>
 
-As obvious as it sounds: marks the question as optional:
+As obvious as it sounds: marks the field as optional:
 
 ```
 T: Your opinion is very important to us. Briefly describe what made you choose us over the competition (optional)
@@ -266,7 +304,26 @@ T: Your opinion is very important to us. Briefly describe what made you choose u
 +id: opinion
 +optional
 ```
-By default, every question is set as required unless stated otherwise
+
+Answers within a required question can also be marked as optional:
+
+```
+T: What is your full name
++type: short
++id: fullName
+
+A: First name
++val:fName
+
+A: Middle name
++val:mName
++optional
+
+A: Last name
++val:lName
+```
+
+By default, every question and answer is set as required unless stated otherwise
 
 <br>
 
@@ -275,37 +332,10 @@ By default, every question is set as required unless stated otherwise
 ## Headers <a name="header"></a>
 <br>
 
-Allows for us to use sub-titles, similar to what we would have with HTML:
+Allows for us to use sub-titles. Think of it as a description:
 ```
 S: Let's get started
-+h3: Please complete the field below as acurately as possible
-+id: started
-+type: single
-
-T: I enjoy riding bikes
-+id: riding
-A: Yes
-A: No
-
-T: I enjoy fixing bikes
-+id: fixing
-A: Yes
-A: No
-```
-Just like HTML headers, we can indicate it's proeminence with +h1, h2, h3 .... h7.
-
-<br>
-
-***
-## Paragraphs <a name="paragraph"></a>
-<br>
-
-Similar to **headers**, allow for us to write more text than just a brief title description.
-
-```
-S: Let's get started
-+h3: Please complete the field below as acurately as possible
-+p: We are trying to determine how comfortable you are around bikes because we are a bike workshop.
++h: Please complete the field below as acurately as possible
 +id: started
 +type: single
 
@@ -334,7 +364,7 @@ T: Why are you interested in joining our organization?
 +id: interest
 +placeholder: You can talk about what you did before and how it relates to what we do.
 ```
-This placeholder value is going to be greyed out within the **long** text field.
+This placeholder is going to be greyed out within the **long** text field.
 
 Make sure to only initialize **+placeholder** *after* you set a **type** or **A**.
 
@@ -351,15 +381,102 @@ That way we can make placeholders feel more organized provided there is enough s
 <br>
 
 ***
+## Tooltip <a name="tooltip"></a>
+<br>
+
+An inline icon that displays information on hover or click. Useful to give instructions or explain features that do not need to show up in the actual form.
+
+```
+T: We will need some of your personal details
++type: paragraph
++id: details
+
+T: Full name
++type: short
++id: fname
+A: First name
++val:fname
+A: Middle name
++val:mname
++optional
+A: Last name
++val: lname
+
+T: Passport number
++type:num
++id:passport
++tooltip: We need this because we are legally obliged to check it
+
+T: Date of birth
++type: date
++id: dob
+```
+
+A little question mark icon next to *Passport number* will be shown. If the user clikcs or hover over it, the next will be displayed.
+
+<br>
+
+***
+## Notes <a name="note"></a>
+<br>
+
+Similar to what the tooltip does, but behaves differently. The note will appear as a header **+h**, or description when the question is selected. 
+
+```
+T: We will need some of your personal details
++type: paragraph
++id: details
+
+T: Full name
++type: short
++id: fname
+A: First name
++val:fname
+A: Middle name
++val:mname
++optional
+A: Last name
++val: lname
+
+T: Passport number
++type:num
++id:passport
++note: We need this because we are legally obliged to check it
+
+T: Date of birth
++type: date
++id: dob
+```
+The difference here is that the note will only show up as a sentence below once its question is selected. Like a **specify**, but for display only.
+
+<br>
+
+***
+
+## Populate <a name="populate"></a>
+<br>
+
+Used to populate fields from a data source. This can be **id, val, score,** or **absolute path (object.path.to)**.
+
+```
+
+to be completed
+
+```
+
+<br>
+
+***
+
 ## Expressions <a name="expression"></a>
 <br>
 
 A way for us to do simple arithmetic expressions through **+type: calc**
 
-Calls **ids** to make calculations. Used when we want to show the user the result of something, such as the total price of an invoice:
+Calls **ids** and **values** to make calculations. Used when we want to show to the user the result of something, such as the total price of an invoice:
 ```
 S: Being prepared
-+h2: It is advised to always have at least one spare tube when cycling. More for longer rides
++h: It is advised to always have at least one spare tube when cycling. More for longer rides
 
 T: Our tubes cost $10. How many would you like?
 +type: num
@@ -383,7 +500,7 @@ Simple element to add **regular expressions** to our fields:
 
 ```
 T: Choose a pin
-+h4: Must be 4 digits long
++h: Must be 4 digits long
 +type: password
 +id: pin
 +regex: {\d}4
@@ -452,19 +569,19 @@ T: Personal details
 +type: short
 
 A: Full name
-+id: name
++val: name
 
 A: Address
 +type: address
-+id: residence
++val: residence
 
 A: Date of birth
 +type: date
-+id: dob
++val: dob
 
 A: Mobile number
 +type: mobile
-+id: phone
++val: phone
 
 T: Your cycling habits
 +id: cycling
@@ -484,6 +601,7 @@ A: No
 
 T: Please describe your cycling routine (optional)
 +type: long
++id: routine
 +optional
 ```
 Breaking it down:
@@ -505,21 +623,21 @@ T: Personal details
 +type: short
 
 A: Full name
-+id: name
++val: name
 
 A: Address
 +type: address
-+id: residence
++val: residence
 
 A: Date of birth
 +type: date
-+id: dob
++val: dob
 
 A: Mobile number
 +type: mobile
-+id: phone
++val: phone
 ```
-Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **details-name** or **details-phone**.
+Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **name** or **phone**.
 The same applies to **Your cycling habits**
 
 To keep it short, we have a **section** with two question groups determined by *Personal details* and *Your cycling habits*. Ideally, we would have 2 sections, one for every group.
@@ -620,70 +738,34 @@ As mentioned before, the **C** acts as a question, since technically it is one. 
 
 <br>
 
-## Values <a name="value"></a>
-<br>
 
-Values are used to increase readability and make analysing data easier. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
-
-Think of them as a secondary **ids**.
-
-```
-T: Regarding cycling habits
-+h3: We are trying to determine trends within cycling styles among staff
-+id: cycling
-+type: multi
-
-A: I am comfortable in most types of bicycles in most situations
-+id: all
-+val: advanced
-A: I am comfortable in any type as long as they are appropriate to the occasion (road for asphalt, mountain for off road, etc..)
-+id: matching
-+val: experienced
-A: I feel confident in a bike, but usually avoid dropbars
-+id: dropbar
-+val: intermediate
-A: The roads scare me a bit, but I'm generally fine as long as I have a bike that is easy to ride
-+id: easy
-+val: intermediate
-A: I'm only confident cycling in small streets or the sidewalk
-+id: sidewalk
-+val: begginer
-```
-
-Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
-
-Note that **ids** are still there. They are how we call answer results, and are technically more important. But in this case, we don't need the whole answer, so we use values to summarize our questions.
-
-<br>
-
-***
 ## Scores <a name="score"></a>
 <br>
 
-Very similar to **values**, **scores** are used for internal logic. They are used to help us classify answers.
+**Scores** are used for internal logic. They are used to help us classify answers.
 
 Think of them as internal labels we use to make logic.
 
 ```
 T: Regarding cycling habits
-+h3: We are trying to determine trends within cycling styles among staff
++h: We are trying to determine trends within cycling styles among staff
 +id: cycling
 +type: multi
 
 A: I am comfortable in most types of bicycles in most situations
-+id: all
++val: all
 +score: 100
 A: I am comfortable in any type as long as they are appropriate to the occasion (road for asphalt, mountain for off road, etc..)
-+id: matching
++val: matching
 +score: 80
 A: I feel confident in a bike, but usually avoid dropbars
-+id: dropbar
++val: dropbar
 +score: 60
 A: The roads scare me a bit, but I'm generally fine as long as I have a bike that is easy to ride
-+id: easy
++val: easy
 +score: 40
 A: I'm only confident cycling in small streets or the sidewalk
-+id: sidewalk
++val: sidewalk
 +score: 20
 ```
 Now say we have a complex form where we want to use some logic to determine the suitability of a future project. One part of this calculation involves cycling habits. Weights have been attributed to answers so we can use some simple logic. A very basic example would be: if score > 60 then viable.
@@ -724,12 +806,12 @@ T: Your details
 +id: details
 +cond: age > 18
 A: First name
-+id: fname
++val: fname
 A: Last name
-+id: lname
++val: lname
 
 T: Thanks for the interest
-+p: Because you are younger than 18 we can't take you in on the workshop. However we do need help with the development team. Would you like to register for the induction?
++h: Because you are younger than 18 we can't take you in on the workshop. However we do need help with the development team. Would you like to register for the induction?
 +type: single
 +id: development
 +cond: age < 18
@@ -761,9 +843,9 @@ T: Your details
 +id: details
 +cond: age > 18
 A: First name
-+id: fname
++val: fname
 A: Last name
-+id: lname
++val: lname
 ```
 Here we have set that the **details** question will only be shown if the **age** is over 18. Otherwise, the form will just keep going and ignore this question.
 ```
@@ -821,16 +903,16 @@ redirection will the location where the form will take the user if the set condi
 ```
 ```
 S: Our cycling trip
-+p: We have been getting a lot of suggestions for a longer cycling trip. Details are still to be announced, but we need to know who is interested, and when, so we can plan ahead.
++h: We have been getting a lot of suggestions for a longer cycling trip. Details are still to be announced, but we need to know who is interested, and when, so we can plan ahead.
 +id: trip
 
 T: To start off, some of your details
 +id: details
 +type: short
 A: First name
-+id: fname
++val: fname
 A: Last name
-+id: lname
++val: lname
 
 T: Email
 +type: email
@@ -851,7 +933,7 @@ A: Other (please specify)
 +specify
 
 T: Thank you for your interest. We will be in touch with more information in the future.
-+p: Don't worry if you did not fit the criteria for this trip. There will be others. Just remember to check our newsletter.
++h: Don't worry if you did not fit the criteria for this trip. There will be others. Just remember to check our newsletter.
 +id: end
 ```
 So here we have set that if the user age is below 18, the form will skip to the end
@@ -889,7 +971,7 @@ There is no specific rule or syntax involved here. Examples would be for feature
 ## Piping <a name="pipe"></a>
 <br>
 
-Piping enables us to display **ids** or **values** across our questions. As simple as that:
+Piping enables us to display data across our questions. They can either be **ids**, **values**, or any other **data path** As simple as that:
 ```
 S: Lets get to know you
 +id: rego
@@ -898,9 +980,9 @@ T: Some of your personal details
 +id: details
 +type: short
 A: First name
-+id: fname
++val: fname
 A: Last name
-+id: lname
++val: lname
 
 T: Email
 +id: email
@@ -920,13 +1002,26 @@ T: Awesome, {{fname}}. Would you like to subscribe to our newsletter?
 A: No, thanks
 A: Yes, through {{email}}
 A: Yes, but use this email instead
-+id: secondaryEmail
++val: secondaryEmail
 +specify
 
 T: Thank you so much for your interest. We will keep your details for future reference.
 +id: end
 ```
-In this case all we did was display the **ids** for first name and email in our answers. This makes for a more personal engagement with the user.
+In this case all we did was display the **values** and **ids** for first name and email in our answers. This makes for a more personal engagement with the user.
+
+You can also set absolute paths:
+
+```
+T: Awesome, {{object.path.to.value}} would you like to subscribe to our newsletter?
++id: newsletter
++type: single
+A: No, thanks
+A: Yes, through {{email}}
+A: Yes, but use this email instead
++val: secondaryEmail
++specify
+```
 
 <br>
 
@@ -941,7 +1036,7 @@ In this case all we did was display the **ids** for first name and email in our 
 Following is a schema for the current <a href="https://staging.back2bikes.com.au/add">Back2Bikes registration form</a>
 ```
 S: Let's get to know each other
-+h3: No need to register if you are already signing in on the computer
++h: No need to register if you are already signing in on the computer
 +id: aboutVolunteer
 
 T: How many bikes are there in your household
@@ -1023,8 +1118,8 @@ T: Emergency contact mobile number
 S: Terms
 T: Terms and conditions
 +type: single
-A: I consent to Back2Bikes storing the information I have provided above. I understand that Back2Bikes will not disclose the above information without my express consent other than for reasons related to my engagement as a volunteer
 +id terms
+A: I consent to Back2Bikes storing the information I have provided above. I understand that Back2Bikes will not disclose the above information without my express consent other than for reasons related to my engagement as a volunteer
 ```
 <br>
 
@@ -1041,6 +1136,7 @@ S: Invoicing
 +id: invoice
 
 T: Customer
++type: paragraph
 +id: customer
 
 A: Name
@@ -1086,20 +1182,4 @@ C: Total
 
 <br>
 
-## Back2bikes feedback form <a name="feedbackForm"></a>
-<br>
-
-Desired outcomes:
-
-* Help focus the question to a specific area, eg volunteering/donations/maintenance courses etc
-* Provide information relevant to the selected area 
-* Get them to select a question (and get an answer)
-* If we have satisfied their request already, get them to confirm it
-* Allow them to send through a question if they didn't find out what they needed
-
-<br>
-We'll provide a paragraph of information about the subject. We'll also provide an "Other" option if none of them are applicable.
-
-There will be a box for the question itself, and two buttons, one saying "Submit question" and the other saying "You have answered my question already". Both will submit the data as an email. The subject of the email will have "ANSWERED" at the beginning. We'll also say thank you to the customer.
-***
 
