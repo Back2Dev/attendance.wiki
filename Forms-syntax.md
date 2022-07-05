@@ -15,7 +15,6 @@ This is an overview on how the elements and schema for the form builder works. I
 * [Values](#value)
 * [Optional](#optional)
 * [Headers](#header)
-* [Paragraphs](#paragraph)
 * [Placeholders](#placeholder)
 * [Tooltips](#tooltip)
 * [Notes](#note)
@@ -24,11 +23,11 @@ This is an overview on how the elements and schema for the form builder works. I
 * [Regular expressions](#regex)
 * [Specify](#specify)
 * [Sections](#section)
-* [Grids/Tables](#grid)
+* [Grids](#grid)
 * [Scores](#score)
 * [Conditionals](#conditional)
-* [Logic blocks](#logic)
 * [Skipping](#skip)
+* [Logic blocks](#logic)
 * [Piping](#pipe)
 
 ## Use cases
@@ -47,21 +46,23 @@ This is an overview on how the elements and schema for the form builder works. I
 * A - the answer
 * "+" - operator to add elements
 * +type - how the answer is going to be presented (short, long, multi, single, dropbox, email, address, date, etc)
-* +id - internal identifier for element referencing
+* +id - internal identifier for question referencing
 * +val - internal identifier for answer referencing
-* +optional - make the optional
+* +optional - makes the question optional
 * +h - sub header for adding descriptions to questions
-* +p - makes the question a title only (no answers)
 * +placeholder - adds placeholder text to the field
-* +regex - adds regular expressions
+* +tooltip - 
+* +note - 
+* +populate - 
 * +expression - adds simple arithmetic expressions
+* +regex - adds regular expressions
 * +specify - creates a field with +type: short to complement answer (other, specify, etc)
-* +grid: creates a table to be filled by the user
 * S - opens a **section** of questions
+* +grid: creates a table to be filled by the user
 * +score - internal weight attributed to answer
 * +cond - applies conditional logic. Determines if question is shown
-* < l > .. < /l > - logic blocks. For code independent from the schema
 * +skip - jump to an id or value
+* < l > .. < /l > - logic blocks. For code independent from the schema
 * {{pipe}} - display an answer or val
  
 <br>
@@ -122,7 +123,7 @@ T: Where do you live?
 +type: address
 +id: residence
 ```
-**Questions** and **answers** are the most basic elements we can have, and they require extra properties to work properly. These properties are independent and can be added in most places to provide extra functionalities and make developing forms easier and powerful.
+**Questions** and **answers** are the most basic elements we can have, and they require extra properties to work. These properties are independent and can be added in most places to provide extra functionalities and make developing forms easier and powerful.
 
 ```
 T: This questions is optional, but we are trying to determine how experienced our volunteers are at fixing bikes. Please choose all that apply to you:
@@ -265,7 +266,7 @@ Let's say in this case we have a very big form with different **sections**, and 
 
 Does the same thing the **id** does, but for **answers**. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
-For now, think of them as a secondary **id**.
+For now, think of them as a the answer **id**.
 
 ```
 T: Regarding cycling habits
@@ -650,6 +651,8 @@ To keep it short, we have a **section** with two question groups determined by *
 ## Grid/table <a name="grid"></a>
 <br>
 
+NEEDS TO BE REVIEWED
+
 Introduces a way for users to input data in a tabular manner. Basically just a new question **type**.
 
 As we start a new grid, we need to define what are going to be the columns **C**. They will act just like a question, with ids and types.
@@ -779,6 +782,7 @@ It is a very simple example, but it illustrates the power that having scores giv
 
 ## Conditionals <a name="conditional"></a>
 <br>
+TO BE REVIEWED
 
 **Conditionals** are a way we have to determine if the questions is going to be needed or not. We basically set a condition for its existence.
 
@@ -886,6 +890,7 @@ As you can see, it can get complicated keeping track of which question will be s
 
 ## Skips <a name="skip"></a>
 <br>
+TO BE REVIEWED
 
 Skips save the users the trouble of going through sections that are not relevant for them. The simplest example would be a registration form for an event that is for people who are over 18 years of age. If under 18, then redirect to the end with a thank you note.
 
@@ -947,6 +952,7 @@ As previously stated, this is a simplified example. Ideally we would have differ
 
 ## Logic blocks <a name="logic"></a>
 <br>
+TO BE REVIEWED
 
 They enable us to write code freely. We need to open and close the brackets 
 ```
@@ -970,6 +976,8 @@ There is no specific rule or syntax involved here. Examples would be for feature
 
 ## Piping <a name="pipe"></a>
 <br>
+
+TO BE REVIEWED
 
 Piping enables us to display data across our questions. They can either be **ids**, **values**, or any other **data path** As simple as that:
 ```
