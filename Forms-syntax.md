@@ -187,7 +187,7 @@ password - masks user input
 Other types are:
 ```
 single - tick box that only accepts one answer
-multi - tick box that accepts multiple answers
+multiple - tick box that accepts multiple answers
 dropdown - dropdown bar selector
 scale - rating from 1 to 10
 paragraph - makes the question a title only (no answers)
@@ -264,6 +264,8 @@ Let's say in this case we have a very big form with different **sections**, and 
 ## Values <a name="value"></a>
 <br>
 
+TO BE REVIEWED
+
 Does the same thing the **id** does, but for **answers**. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
 For now, think of them as a the answer **id**.
@@ -288,7 +290,7 @@ A: I'm only confident cycling in small streets or the sidewalk
 
 Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
 
-Note that **ids** are still there. They are how we call question results. But in this case, we don't need the whole answer, so we use values to summarize our questions.
+Note that **ids** are still there. They are how we call question results. The value is used when we want to get a specific value from a question with multiple answers.
 
 <br>
 
@@ -385,7 +387,7 @@ That way we can make placeholders feel more organized provided there is enough s
 ## Tooltip <a name="tooltip"></a>
 <br>
 
-An inline icon that displays information on hover or click. Useful to give instructions or explain features that do not need to show up in the actual form.
+An inline icon that displays information on hover. Useful to give instructions or explain features that do not need to show up in the actual form.
 
 ```
 T: We will need some of your personal details
@@ -413,7 +415,7 @@ T: Date of birth
 +id: dob
 ```
 
-A little question mark icon next to *Passport number* will be shown. If the user clikcs or hover over it, the next will be displayed.
+A little question mark icon next to *Passport number* will be shown. If the user hovers over it, the next will be displayed in a little baloon/pop up dialog.
 
 <br>
 
@@ -448,7 +450,7 @@ T: Date of birth
 +type: date
 +id: dob
 ```
-The difference here is that the note will only show up as a sentence below once its question is selected. Like a **specify**, but for display only.
+The difference here is that the note will only show up once the field is selected. Like a **specify**, but for display only.
 
 <br>
 
@@ -641,7 +643,7 @@ A: Mobile number
 Within **gettingStarted** we have another group: **details**. This could be useful when the **cycling** data is not relevant. Going further, if we don't need all of the user details at once, we can also ask for specific ids, such as **name** or **phone**.
 The same applies to **Your cycling habits**
 
-To keep it short, we have a **section** with two question groups determined by *Personal details* and *Your cycling habits*. Ideally, we would have 2 sections, one for every group.
+To keep it short, we have a **section** with two question groups determined by *Personal details* and *Your cycling habits*.
 
 <br>
 
@@ -653,11 +655,15 @@ To keep it short, we have a **section** with two question groups determined by *
 
 NEEDS TO BE REVIEWED
 
-Introduces a way for users to input data in a tabular manner. Basically just a new question **type**.
+Introduces a way for users to input data in a tabular manner. Basically just a new question **type**, but more complex.
 
 As we start a new grid, we need to define what are going to be the columns **C**. They will act just like a question, with ids and types.
 
-A **grid** can also be **open**, **numbered** or both. An open grid will always have an X number of empty lines in the last row to be filled. A numbered grid will act as an ordered list, where every row has a number in descending order. Both **open** and **numbered** are *off* by default.
+By default, the 
+
+A **grid** can also be **open** and have a **size**. An open grid will always have an empty field in the last row to be filled. That means that **open** grids act as a table to be filled by the user. Each cell contains a field of **type: short** where the user will input data.
+
+A numbered grid will act as an ordered list, where every row has a number in descending order. Both **open** and **numbered** are *off* by default.
 
 We can also set an optional limit **size** to avoid a grid from becoming overly extensive.
 
