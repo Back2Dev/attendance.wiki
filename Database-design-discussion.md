@@ -176,3 +176,26 @@ As long as we define the right indexes in the database, it will perform very wel
 ## Convinced?
 
 Are you convinced, or do you have doubts?
+
+## What's next?
+
+If the idea seems sound, let's move on to implementation.
+
+### Stage 1 - structure
+
+1. Define our common collection and indexes
+1. Define schemas for our data
+1. Attach schemas to common collection
+1. Database update code needs to reference the correct schema
+
+### Stage 2 - dynamic schemas
+
+We probably need to have some discussion around this. Let's make the following assumptions
+
+| Assumption             | Details                                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base schema            | Define a base schema, eg for `Assets`. This will be common for all assets. This base schema is not editable. There will be multiple base schemas.          |
+| Extension schema       | Allow an admin user to extend a base schema - they will need a UI where they can edit the schema. Version 1 might just be the ability to edit some JSON    |
+| Display data in a list | User can view a list of data items. The list view is customisable to allow selection of columns/sort order/filters etc. A prototype of this exists already |
+
+|
