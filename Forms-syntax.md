@@ -355,7 +355,7 @@ A: No
 ## Placeholders <a name="placeholder"></a>
 <br>
 
-As obvious as it sounds: adds a placeholder to the field. Whatever is written in the answer **A** for questions that are not dropdowns, singles, or multis, will be a placeholder. They are useful when you want to add more information to the question outside of the title:
+As obvious as it sounds: adds a placeholder to the field. Whatever is written in the answer **A** for questions that require the user to write, will be a placeholder. They are useful when you want to add more information to the question outside of the title:
 
 ```
 T: Why are you interested in joining our organization?
@@ -524,7 +524,7 @@ A: Other (specify)
 In this case, a field will appear when the user selects the answer *other*.
 The **+specify** element will only be activated when the **answer** that nests it is selected.
 
-It is also worth noting that by default, the specify field will be of **type: short**, but it can also be long, if we choose to do so through **type: long**. They can also have **placeholders**
+It is also worth noting that by default, the specify field will be of **type: short**, but it can also be long, if we choose to do so through **type: long**.
 
 ```
 T: What is your favourite bike brand
@@ -534,7 +534,6 @@ T: What is your favourite bike brand
 A: Giant
 +specify: What makes Giant an alluring brand for you?
 +type: long
-+placeholder: Please try to be as specific as possible
 
 A: Reid
 id: reid
@@ -1078,8 +1077,7 @@ T: Reasons for volunteering
 +id: reasons
 +type: long
 +optional
-A: Some good starting points
-+placeholder: What makes you want to volunteer at Back2Bikes? \n Have you ever done volunteering before? \n Have you worked on bikes or something similar before?
+A: What makes you want to volunteer at Back2Bikes? \n Have you ever done volunteering before? \n Have you worked on bikes or something similar before?
 
 S: Contact details
 +id: contact
@@ -1104,7 +1102,7 @@ T: Pin number
 +type: password
 +id: pin
 +regex: {\d}4
-+placeholder: 4 digits long
+A: 4 digits long
 
 S: Emergency contact
 +id: emergency
