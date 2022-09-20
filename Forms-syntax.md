@@ -262,11 +262,9 @@ Let's say in this case we have a very big form with different **sections**, and 
 ## Values <a name="value"></a>
 <br>
 
-TO BE REVIEWED
-
 Does the same thing the **id** does, but for **answers**. It can allow for conditionals, logic, and piping. All these features will be further explained in the following sections.
 
-For now, think of them as a the answer **id**.
+For now, think of them as an answer **id** that is not mandatory.
 
 ```
 T: Regarding cycling habits
@@ -289,6 +287,8 @@ A: I'm only confident cycling in small streets or the sidewalk
 Say we chose to import the form data to a spreadsheet. Our answers are very long. Overall formatting would be poor. Considering the above example where the only thing that matters is the attributed **value** to our answers, we could display our results in a more readable way by calling vals.
 
 Note that **ids** are still there. They are how we call question results. The value is used when we want to get a specific value from a question with multiple answers.
+
+Suppose we wanted to create a condition or logic that would only be activated when for begginer cyclists. In this case, instead of calling the **ID**, which will be "I'm only confident cycling in small streets or the sidewalk", we could call **val: begginer**.
 
 <br>
 
