@@ -50,7 +50,6 @@ This is an overview on how the elements and schema for the form builder works. I
 * +val - internal identifier for answer referencing
 * +optional - makes the question optional
 * +h - sub header for adding descriptions to questions
-* +placeholder - adds placeholder text to the field
 * +tooltip - 
 * +note - 
 * +populate - 
@@ -356,18 +355,16 @@ A: No
 ## Placeholders <a name="placeholder"></a>
 <br>
 
-As obvious as it sounds: adds a placeholder to the field. They are useful when you want to add more information to the question outside of the title:
+As obvious as it sounds: adds a placeholder to the field. Whatever is written in the answer **A** for questions that are not dropdowns, singles, or multis, will be a placeholder. They are useful when you want to add more information to the question outside of the title:
 
 ```
 T: Why are you interested in joining our organization?
 
 +type: long
 +id: interest
-+placeholder: You can talk about what you did before and how it relates to what we do.
+A: You can talk about what you did before and how it relates to what we do.
 ```
 This placeholder is going to be greyed out within the **long** text field.
-
-Make sure to only initialize **+placeholder** *after* you set a **type** or **A**.
 
 You can also do line breaks with **\n**:
 ```
@@ -375,7 +372,7 @@ T: Why are you interested in joining our organization?
 
 +type: long
 +id: interest
-+placeholder: You can talk about what you did before. \n Also how it relates to what we do.
+A: You can talk about what you did before. \n Also how it relates to what we do.
 ```
 That way we can make placeholders feel more organized provided there is enough space for line breaks
 
