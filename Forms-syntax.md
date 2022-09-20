@@ -77,7 +77,6 @@ The most basic structure consists of a **title (T)** and an **answer (A)**.
 The **t** can act as a title only (creates a header):
 ```
 T: Personal details
-+type: paragraph
 ```
 Or as a block containing one or more **answers**. In which  cases, the **T** will require at least a **type**, and an **id**. You can also give **ids** to headers, so that you can have a handy way to call its data
 ```
@@ -190,7 +189,6 @@ single - tick box that only accepts one answer
 multiple - tick box that accepts multiple answers
 dropdown - dropdown bar selector
 scale - rating from 1 to 10
-paragraph - makes the question a title only (no answers)
 grid - more about it on the grid section
 file - allows the user to upload files (image, pdf, doc, etc)
 signature - drawable box
@@ -391,7 +389,6 @@ An inline icon that displays information on hover. Useful to give instructions o
 
 ```
 T: We will need some of your personal details
-+type: paragraph
 +id: details
 
 T: Full name
@@ -427,7 +424,6 @@ Similar to what the tooltip does, but behaves differently. The note will appear 
 
 ```
 T: We will need some of your personal details
-+type: paragraph
 +id: details
 
 T: Full name
@@ -1150,7 +1146,6 @@ S: Invoicing
 +id: invoice
 
 T: Customer
-+type: paragraph
 +id: customer
 
 A: Name
